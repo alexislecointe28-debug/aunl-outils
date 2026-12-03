@@ -556,7 +556,7 @@ async function vueBateau(id) {
         <dt>Bateau</dt><dd>${esc(b.lieu || '—')}${b.repere ? ' · n° ' + esc(b.repere) : ''}</dd>
         <dt>Pelles couple</dt><dd>${rackLib(b.pelles_couple, rs)}</dd>
         <dt>Pelles pointe</dt><dd>${rackLib(b.pelles_pointe, rs)}</dd>
-        <dt>N° de pelles</dt><dd>${esc(b.numeros_pelles || '—')}</dd></dl></section>
+        <dt>N° de pelles</dt><dd>${b.numeros_pelles ? esc(b.numeros_pelles) : (b.pelles_couple || b.pelles_pointe) && b.repere ? esc(b.repere) + ' <span class="small mute" style="font-weight:400">(n° du bateau)</span>' : '—'}</dd></dl></section>
       <section class="card info"><h2>Fiche</h2><dl>
         <dt>Usage</dt><dd>${esc(USAGES[b.usage] || b.usage)}</dd>
         <dt>Porteur</dt><dd>${esc(b.porteur || '—')}</dd>
@@ -653,7 +653,7 @@ async function editeurBateau(b, apres) {
       <label class="f">Emplacement du bateau<input type="text" name="lieu" list="lieux" value="${esc(b.lieu || '')}"><datalist id="lieux">${lieux.map(l => `<option value="${esc(l)}">`).join('')}</datalist></label>
       <label class="f">Rack pelles de couple<select name="pelles_couple">${rackOpts(b.pelles_couple)}</select></label>
       <label class="f">Rack pelles de pointe<select name="pelles_pointe">${rackOpts(b.pelles_pointe)}</select></label>
-      <label class="f">Numéros des pelles<input type="text" name="numeros_pelles" value="${esc(b.numeros_pelles || '')}" placeholder="ex. 12, 13"></label>
+      <label class="f">Numéros des pelles (si différents du n° du bateau)<input type="text" name="numeros_pelles" value="${esc(b.numeros_pelles || '')}" placeholder="vide = même n° que le bateau"></label>
     </div>
     <label class="cb"><input type="checkbox" name="prive" ${b.prive ? 'checked' : ''}> Bateau privé</label>
     <label class="f">Propriétaire (bateau privé)<input type="text" name="proprietaire" value="${esc(b.proprietaire || '')}"></label>

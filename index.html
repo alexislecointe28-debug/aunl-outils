@@ -188,9 +188,11 @@ function rackTxt(code){ if(!code) return null; const d = S.data && S.data.racks 
 function rangement(b){
   const lieu = b.lieu ? (b.lieu==='Quai'?'sur le quai':b.lieu==='Garage'?'au garage':'dans la cour') : 'emplacement non renseigné';
   const parts = ['<b>Bateau</b> : '+lieu+(b.repere?', n° '+esc(b.repere):'')];
-  if (b.pelles_couple) parts.push('<b>Pelles de couple</b> : '+esc(rackTxt(b.pelles_couple)));
-  if (b.pelles_pointe) parts.push('<b>Pelles de pointe</b> : '+esc(rackTxt(b.pelles_pointe)));
-  if (b.numeros_pelles) parts.push('<b>N° de pelles</b> : '+esc(b.numeros_pelles));
+  // Les pelles portent le numéro du bateau, sauf exception saisie dans la fiche
+  const nP = b.numeros_pelles || ((b.pelles_couple||b.pelles_pointe) ? b.repere : null);
+  const n = nP ? ', pelles n° '+esc(nP) : '';
+  if (b.pelles_couple) parts.push('<b>Pelles de couple</b> : '+esc(rackTxt(b.pelles_couple))+n);
+  if (b.pelles_pointe) parts.push('<b>Pelles de pointe</b> : '+esc(rackTxt(b.pelles_pointe))+n);
   if (!b.pelles_couple && !b.pelles_pointe) parts.push('<b>Pelles</b> : emplacement non renseigné');
   return parts.join('<br>');
 }
