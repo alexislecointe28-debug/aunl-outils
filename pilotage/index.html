@@ -112,6 +112,9 @@ label.cb input{width:22px;height:22px}
   .kpi .l{font-size:13px}.kpi .v{font-size:24px}.kpi .d{font-size:12px}
   .bar{gap:8px}
   .bar>input[type=search]{max-width:none!important;flex:1 1 100%}
+  .bar>.chips{flex:1 1 100%}
+  .rt td{flex-wrap:wrap}
+  .rt td>div{flex-basis:100%;text-align:right}
   .bar>.btn,.hdr-acts .btn{flex:1 1 auto;justify-content:center}
   .hdr-acts{width:100%}
   .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
@@ -463,8 +466,8 @@ async function vueParc() {
     $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:8px">${l.length} bateau${l.length > 1 ? 'x' : ''}${com ? ' · touchez un bateau pour sa fiche complète' : ''}</div>` + (l.length ? `<div class="scroll"><table class="rt" style="min-width:900px"><thead><tr>
       <th>Bateau</th><th>Usage</th><th>Statut</th><th>Rangement</th><th class="r">Signal.</th><th class="r">Sorties saison</th><th>Dernière sortie</th>${com ? '<th></th>' : ''}</tr></thead><tbody>
       ${l.map(b => `<tr class="click" data-b="${b.id}">
-        <td class="t"><span class="b">${esc(b.nom)}</span> <span class="mute">${esc(b.type)}</span>${b.prive ? ' <span class="badge b-gr">Privé</span>' : ''}</td>
-        <td data-l="Usage">${esc(USAGES[b.usage] || b.usage)}</td>
+        <td class="t"><span class="b">${esc(b.nom)}</span> <span class="mute">${esc(b.type)}</span><span class="om mute small"> · ${esc(b.usage)}</span>${b.prive ? ' <span class="badge b-gr">Privé</span>' : ''}</td>
+        <td class="hm" data-l="Usage">${esc(USAGES[b.usage] || b.usage)}</td>
         <td data-l="Statut">${badgeBateau(b)}${b.motif ? `<div class="small mute">${esc(b.motif)}</div>` : ''}</td>
         <td data-l="Rangement">${rang(b)}</td>
         <td class="r ${b.ouverts ? '' : 'hm'}" data-l="Signalements">${b.ouverts ? `<span class="badge b-at">${b.ouverts} ouvert${b.ouverts > 1 ? 's' : ''}</span>` : '—'}</td>
