@@ -94,7 +94,54 @@ label.cb input{width:22px;height:22px}
 .login h1{margin:0;font-size:24px}
 .load{padding:40px;text-align:center;color:var(--mute)}
 .only-print{display:none}
-@media (max-width:640px){header,nav,main{padding-left:14px;padding-right:14px}.kpi .v{font-size:26px}}
+.acts-row{display:flex;gap:8px;justify-content:flex-end}
+.om{display:none}
+.hdr-acts{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:760px){
+  header{padding:10px 14px;gap:8px}
+  header .t{font-size:18px}
+  header .s,header .u .who{display:none}
+  .hbtn{height:36px;padding:0 10px;font-size:14px}
+  nav{padding:0 6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav a{white-space:nowrap;padding:12px 10px;font-size:15px}
+  main{padding:14px 12px 90px;gap:14px}
+  .card{padding:14px;border-radius:12px}
+  .card h2{font-size:18px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .l{font-size:13px}.kpi .v{font-size:24px}.kpi .d{font-size:12px}
+  .bar{gap:8px}
+  .bar>input[type=search]{max-width:none!important;flex:1 1 100%}
+  .bar>.btn,.hdr-acts .btn{flex:1 1 auto;justify-content:center}
+  .hdr-acts{width:100%}
+  .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .cols{gap:14px}
+  .scroll{overflow:visible}
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  table.rt{min-width:0!important}
+  .rt thead{display:none}
+  .rt tr{border:2px solid var(--line2);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+  .rt tr.click:hover td{background:none}
+  .rt td{border:none;padding:4px 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:right;white-space:normal}
+  .rt td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;text-align:left;flex:none}
+  .rt td.t{display:block;text-align:left;font-size:17px;padding-bottom:6px}
+  .rt td.t::before,.rt td.acts::before,.rt td.blk::before{display:none}
+  .rt td.blk{display:block;text-align:left}
+  .rt td.hm,.rt td:empty{display:none}
+  .rt td.acts{padding-top:10px;border-top:1px solid var(--line2);margin-top:6px}
+  .rt td.acts .acts-row{width:100%}
+  .rt td.acts .btn{flex:1;justify-content:center}
+  .modal-bg{padding:0;align-items:flex-end}
+  .modal{border-radius:18px 18px 0 0;max-height:94vh;overflow-y:auto;padding:18px 16px 0}
+  .modal .acts{position:sticky;bottom:0;background:#fff;padding:12px 0 16px;margin-top:0;border-top:1px solid var(--line2)}
+  .modal .acts .btn{flex:1 1 auto;justify-content:center}
+  .info dl{grid-template-columns:110px 1fr}
+  .timeline .it .dt{min-width:70px}
+  h1{font-size:22px!important}
+  .om{display:inline}
+}
 @media print{nav,header .u,.noprint,.btn,.chips{display:none!important}body{background:#fff}main{padding:0}.card{border:1px solid #999;break-inside:avoid}.only-print{display:block}}
 </style>
 </head>
@@ -251,7 +298,7 @@ function cadre(onglet, contenu) {
   $('#app').innerHTML = `
   <header>
     <div><div class="t">Suivi matériel · AUNL</div><div class="s">Commission matériel · cahier de sortie</div></div>
-    <div class="u"><span>${esc(S.nom)} · ${ROLES[S.role] || ''}</span><button class="hbtn" id="logout">Déconnexion</button></div>
+    <div class="u"><span class="who">${esc(S.nom)} · ${ROLES[S.role] || ''}</span><button class="hbtn" id="logout">Déconnexion</button></div>
   </header>
   <nav>${ONGLETS.map(([k, l]) => `<a href="#${k}" class="${k === onglet ? 'on' : ''}">${l}</a>`).join('')}</nav>
   <main id="main">${contenu || '<div class="load">Chargement…</div>'}</main>`;
@@ -310,13 +357,13 @@ async function vueTableau() {
 
 function tableReparations(list, sansBateau) {
   if (!list.length) return '<div class="empty">Aucun signalement</div>';
-  return `<div class="scroll"><table style="min-width:${sansBateau ? 640 : 780}px"><thead><tr>
+  return `<div class="scroll"><table class="rt" style="min-width:${sansBateau ? 640 : 780}px"><thead><tr>
     <th>Signalé le</th>${sansBateau ? '' : '<th>Bateau</th>'}<th>Problème</th><th>Statut</th><th class="r">Immobilisé</th><th class="r">Pièces</th><th class="r">Temps</th><th class="r">Coût total</th></tr></thead><tbody>
     ${list.map(g => `<tr class="click" data-sig="${g.id}">
-      <td>${dCourt(g.cree_le)}</td>${sansBateau ? '' : `<td class="b">${esc(g.bateau)}</td>`}
-      <td>${esc(g.description)}${g.cree_par ? `<div class="small mute">par ${esc(g.cree_par)}</div>` : g.depuis_sortie ? '<div class="small mute">au retour de sortie</div>' : '<div class="small mute">depuis la tablette</div>'}</td>
-      <td>${badgeSig(g)}</td><td class="r">${g.immo_j == null ? '—' : g.immo_j + ' j'}</td>
-      <td class="r">${eur(g.cout_pieces)}</td><td class="r">${g.temps_h == null ? '—' : nf(g.temps_h, 1) + ' h'}</td><td class="r b">${eur(g.cout)}</td></tr>`).join('')}
+      <td class="${sansBateau ? 't' : 'hm'}" data-l="Signalé le">${dCourt(g.cree_le)}</td>${sansBateau ? '' : `<td class="b t">${esc(g.bateau)} <span class="small mute om" style="font-weight:400">· ${dCourt(g.cree_le)}</span></td>`}
+      <td class="blk">${esc(g.description)}${g.cree_par ? `<div class="small mute">par ${esc(g.cree_par)}</div>` : g.depuis_sortie ? '<div class="small mute">au retour de sortie</div>' : '<div class="small mute">depuis la tablette</div>'}</td>
+      <td data-l="Statut">${badgeSig(g)}</td><td class="r ${g.immo_j == null ? 'hm' : ''}" data-l="Immobilisé">${g.immo_j == null ? '—' : g.immo_j + ' j'}</td>
+      <td class="r ${g.cout_pieces == null ? 'hm' : ''}" data-l="Pièces">${eur(g.cout_pieces)}</td><td class="r ${g.temps_h == null ? 'hm' : ''}" data-l="Temps">${g.temps_h == null ? '—' : nf(g.temps_h, 1) + ' h'}</td><td class="r b ${g.cout == null ? 'hm' : ''}" data-l="Coût total">${eur(g.cout)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 let SIGS_COURANTS = [];
@@ -410,14 +457,27 @@ async function vueParc() {
         default: return true;
       }
     });
-    $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:6px">${l.length} bateau${l.length > 1 ? 'x' : ''}</div>` + (l.length ? `<div class="scroll"><table style="min-width:820px"><thead><tr>
-      <th>Bateau</th><th>Type</th><th>Repère</th><th>Usage</th><th>Statut</th><th>Rangement</th><th class="r">Signalements</th><th class="r">Sorties saison</th><th>Dernière sortie</th></tr></thead><tbody>
-      ${l.map(b => `<tr class="click" data-b="${b.id}"><td class="b">${esc(b.nom)}${b.prive ? ' <span class="badge b-gr">Privé</span>' : ''}</td><td>${esc(b.type)}</td><td>${esc(b.repere || '—')}</td>
-        <td>${esc(b.usage)}</td><td>${badgeBateau(b)}${b.motif ? `<div class="small mute">${esc(b.motif)}</div>` : ''}</td>
-        <td>${b.lieu ? esc(b.lieu) : '<span class="mute">—</span>'}${b.pelles_couple || b.pelles_pointe ? `<div class="small mute">pelles ${[b.pelles_couple && 'couple ' + b.pelles_couple, b.pelles_pointe && 'pointe ' + b.pelles_pointe].filter(Boolean).map(esc).join(', ')}</div>` : ''}</td>
-        <td class="r">${b.ouverts ? `<span class="badge b-at">${b.ouverts}</span>` : '—'}</td><td class="r">${b.sorties_saison || '—'}</td><td>${b.derniere_sortie ? dCourt(b.derniere_sortie) : '—'}</td></tr>`).join('')}
+    const com = peut('commission');
+    const rang = b => (b.lieu ? esc(b.lieu) + (b.repere ? ' · n° ' + esc(b.repere) : '') : '<span class="mute">non renseigné</span>')
+      + (b.pelles_couple || b.pelles_pointe ? `<div class="small mute">pelles ${[b.pelles_couple && 'couple ' + b.pelles_couple, b.pelles_pointe && 'pointe ' + b.pelles_pointe].filter(Boolean).map(esc).join(', ')}</div>` : '');
+    $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:8px">${l.length} bateau${l.length > 1 ? 'x' : ''}${com ? ' · touchez un bateau pour sa fiche complète' : ''}</div>` + (l.length ? `<div class="scroll"><table class="rt" style="min-width:900px"><thead><tr>
+      <th>Bateau</th><th>Usage</th><th>Statut</th><th>Rangement</th><th class="r">Signal.</th><th class="r">Sorties saison</th><th>Dernière sortie</th>${com ? '<th></th>' : ''}</tr></thead><tbody>
+      ${l.map(b => `<tr class="click" data-b="${b.id}">
+        <td class="t"><span class="b">${esc(b.nom)}</span> <span class="mute">${esc(b.type)}</span>${b.prive ? ' <span class="badge b-gr">Privé</span>' : ''}</td>
+        <td data-l="Usage">${esc(USAGES[b.usage] || b.usage)}</td>
+        <td data-l="Statut">${badgeBateau(b)}${b.motif ? `<div class="small mute">${esc(b.motif)}</div>` : ''}</td>
+        <td data-l="Rangement">${rang(b)}</td>
+        <td class="r ${b.ouverts ? '' : 'hm'}" data-l="Signalements">${b.ouverts ? `<span class="badge b-at">${b.ouverts} ouvert${b.ouverts > 1 ? 's' : ''}</span>` : '—'}</td>
+        <td class="r ${b.sorties_saison ? '' : 'hm'}" data-l="Sorties saison">${b.sorties_saison || '—'}</td>
+        <td class="${b.derniere_sortie ? '' : 'hm'}" data-l="Dernière sortie">${b.derniere_sortie ? dCourt(b.derniere_sortie) : '—'}</td>
+        ${com ? `<td class="acts"><div class="acts-row"><button class="btn sm" data-mod="${b.id}">Modifier</button><button class="btn sm d" data-sup="${b.id}">Supprimer</button></div></td>` : ''}</tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Aucun bateau</div>');
     document.querySelectorAll('[data-b]').forEach(t => t.onclick = () => location.hash = '#bateau/' + t.dataset.b);
+    document.querySelectorAll('[data-mod]').forEach(x => x.onclick = async e => {
+      e.stopPropagation();
+      try { editeurBateau(await rpc('pilotage_bateau', { p_id: x.dataset.mod }), vueParc); } catch (err) { toast(err.message, true); }
+    });
+    document.querySelectorAll('[data-sup]').forEach(x => x.onclick = e => { e.stopPropagation(); supprimerBateau(C.parc.find(b => b.id === x.dataset.sup), vueParc); });
   };
   dessiner();
   $('#q').oninput = e => { FILTRE_PARC.q = e.target.value; dessiner(); };
@@ -440,9 +500,10 @@ async function vueBateau(id) {
   setMain(`
   <div><a href="#parc" class="small">← Parc des bateaux</a></div>
   <div class="bar"><h1 class="grow" style="margin:0;font-size:28px">${esc(b.nom)} <span style="font-size:18px;font-weight:600" class="mute">${esc(b.type)}</span> ${badgeBateau(b)}</h1>
-    ${peut('commission') ? '<button class="btn" id="mod">Modifier la fiche</button>' : ''}
-    <button class="btn" id="stat">Changer le statut</button>
-    <button class="btn p" id="sig">+ Signaler un problème</button></div>
+    <div class="hdr-acts">${peut('commission') ? '<button class="btn" id="mod">Modifier</button>' : ''}
+    <button class="btn" id="stat">Statut</button>
+    <button class="btn p" id="sig">+ Signaler</button>
+    ${peut('commission') ? '<button class="btn d" id="sup">Supprimer</button>' : ''}</div></div>
   ${b.statut_motif && b.statut !== 'en_service' ? `<div class="warn">${(STATUTS[b.statut] || [b.statut])[0]} depuis le ${dateFr(b.statut_depuis)} : ${esc(b.statut_motif)}</div>` : ''}
   <div class="kpis">
     <div class="card kpi"><span class="l">Sorties cette saison</span><span class="v">${nf(b.sorties_saison)}</span><span class="d">${nf(b.heures_saison)} h sur l'eau · dernière : ${b.derniere_sortie ? dateFr(b.derniere_sortie) : '—'}</span></div>
@@ -480,6 +541,7 @@ async function vueBateau(id) {
   $('#stat').onclick = () => changerStatut(b, () => vueBateau(id));
   $('#carnet').onclick = () => ajouterCarnet(b, () => vueBateau(id));
   const mod = $('#mod'); if (mod) mod.onclick = () => editeurBateau(b);
+  const sup = $('#sup'); if (sup) sup.onclick = () => supprimerBateau(b);
   document.querySelectorAll('[data-del]').forEach(x => x.onclick = async () => {
     if (!confirm('Supprimer cette ligne du carnet ?')) return;
     if (await act('pilotage_carnet_supprimer', { p_id: x.dataset.del }, 'Supprimé')) vueBateau(id);
@@ -515,7 +577,18 @@ function ajouterCarnet(b, apres) {
     });
 }
 
-async function editeurBateau(b) {
+function supprimerBateau(b, apres) {
+  modal(`<h3>Supprimer ${esc(b.nom)} ?</h3>
+    <div>Le bateau disparaît du parc et de la tablette.</div>
+    <div class="small mute">S'il a déjà des sorties ou des réparations enregistrées, il est seulement retiré du parc (statut « Inactif ») pour garder le registre des sorties et l'historique ; il reste visible dans le filtre « Inactifs / prêtés » et peut être remis en service.</div>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok" style="background:var(--red);border-color:var(--red)">Supprimer</button></div>`,
+    (m, fermer) => m.querySelector('#ok').onclick = async () => {
+      const r = await act('pilotage_bateau_supprimer', { p_id: b.id });
+      if (r) { toast(r === 'inactif' ? b.nom + ' retiré du parc (historique conservé)' : b.nom + ' supprimé'); fermer(); C.parc = null; apres ? apres() : (location.hash = '#parc'); }
+    });
+}
+
+async function editeurBateau(b, apres) {
   let rs; try { rs = await racks(); } catch (e) { return toast(e.message, true); }
   b = b || { usage: 'L/C', prive: false };
   const rackOpts = v => `<option value="">—</option>` + rs.map(r => `<option value="${esc(r.code)}" ${r.code === v ? 'selected' : ''}>${esc(r.code)} · ${esc(r.description)}</option>`).join('');
@@ -546,7 +619,7 @@ async function editeurBateau(b) {
       const f = ['nom', 'type', 'usage', 'repere', 'porteur', 'marque', 'modele', 'annee', 'lieu', 'pelles_couple', 'pelles_pointe', 'numeros_pelles', 'prive', 'proprietaire'];
       const data = { id: b.id || null }; f.forEach(k => data[k] = val(m, k));
       const id = await act('pilotage_bateau_enregistrer', { p_data: data }, 'Fiche enregistrée');
-      if (id) { fermer(); C.parc = null; if (location.hash === '#bateau/' + id) vueBateau(id); else location.hash = '#bateau/' + id; }
+      if (id) { fermer(); C.parc = null; if (apres) apres(); else if (location.hash === '#bateau/' + id) vueBateau(id); else location.hash = '#bateau/' + id; }
     });
 }
 
@@ -589,14 +662,15 @@ async function vueRameurs() {
         default: return r.actif;
       }
     });
-    $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:6px">${l.length} rameur${l.length > 1 ? 's' : ''}</div>` + (l.length ? `<div class="scroll"><table style="min-width:640px"><thead><tr>
-      <th>Nom</th><th>Prénom</th><th>Catégorie</th><th>N° adhérent</th><th class="r">Sorties saison</th><th>Dernière sortie</th><th></th></tr></thead><tbody>
-      ${l.map(r => `<tr><td class="b">${esc(r.nom)}</td><td>${esc(r.prenom)}${r.a_verifier ? ' <span class="badge b-at">à vérifier</span>' : ''}${!r.actif ? ' <span class="badge b-gr">inactif</span>' : ''}</td>
-        <td><button class="chip ${r.categorie === 'loisir' ? '' : 'on'}" data-cat="${r.id}" style="height:32px">${r.categorie === 'loisir' ? 'Loisir' : 'Compétition'}</button></td>
-        <td>${esc(r.licence || '—')}</td><td class="r">${r.sorties_saison || '—'}</td><td>${r.derniere_sortie ? dCourt(r.derniere_sortie) : '—'}</td>
-        <td class="r"><button class="btn sm" data-ed="${r.id}">Modifier</button></td></tr>`).join('')}
+    $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:6px">${l.length} rameur${l.length > 1 ? 's' : ''}</div>` + (l.length ? `<div class="scroll"><table class="rt" style="min-width:640px"><thead><tr>
+      <th>Nom</th><th>Catégorie</th><th>N° adhérent</th><th class="r">Sorties saison</th><th>Dernière sortie</th><th></th></tr></thead><tbody>
+      ${l.map(r => `<tr><td class="t"><span class="b">${esc(r.nom)}</span> ${esc(r.prenom)}${r.a_verifier ? ' <span class="badge b-at">à vérifier</span>' : ''}${!r.actif ? ' <span class="badge b-gr">inactif</span>' : ''}</td>
+        <td data-l="Catégorie"><button class="chip ${r.categorie === 'loisir' ? '' : 'on'}" data-cat="${r.id}" style="height:34px">${r.categorie === 'loisir' ? 'Loisir' : 'Compétition'}</button></td>
+        <td class="${r.licence ? '' : 'hm'}" data-l="N° adhérent">${esc(r.licence || '—')}</td><td class="r ${r.sorties_saison ? '' : 'hm'}" data-l="Sorties saison">${r.sorties_saison || '—'}</td><td class="${r.derniere_sortie ? '' : 'hm'}" data-l="Dernière sortie">${r.derniere_sortie ? dCourt(r.derniere_sortie) : '—'}</td>
+        <td class="acts"><div class="acts-row"><button class="btn sm" data-ed="${r.id}">Modifier</button>${peut('commission') ? `<button class="btn sm d" data-rdel="${r.id}">Supprimer</button>` : ''}</div></td></tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Aucun rameur</div>');
     document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editeurRameur(R.find(r => r.id === b.dataset.ed)));
+    document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => supprimerRameur(R.find(r => r.id === b.dataset.rdel)));
     document.querySelectorAll('[data-cat]').forEach(b => b.onclick = async () => {
       const r = R.find(x => x.id === b.dataset.cat);
       const cat = r.categorie === 'loisir' ? 'competition' : 'loisir';
@@ -607,6 +681,16 @@ async function vueRameurs() {
   $('#q').oninput = e => { FILTRE_R.q = e.target.value; dessiner(); };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRE_R.f = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); dessiner(); });
   $('#nr').onclick = () => editeurRameur(null);
+}
+
+function supprimerRameur(r) {
+  modal(`<h3>Supprimer ${esc(r.prenom + ' ' + r.nom)} ?</h3>
+    <div class="small mute">S'il a déjà des sorties au registre, il est seulement désactivé (il disparaît de la tablette, le registre est conservé).</div>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok" style="background:var(--red);border-color:var(--red)">Supprimer</button></div>`,
+    (m, fermer) => m.querySelector('#ok').onclick = async () => {
+      const x = await act('pilotage_rameur_supprimer', { p_id: r.id });
+      if (x) { toast(x === 'desactive' ? 'Désactivé (il a des sorties au registre)' : 'Supprimé'); fermer(); vueRameurs(); }
+    });
 }
 
 function editeurRameur(r) {
@@ -625,11 +709,7 @@ function editeurRameur(r) {
         const data = { id: r.id || null, prenom: val(m, 'prenom'), nom: val(m, 'nom'), categorie: val(m, 'categorie'), licence: val(m, 'licence'), actif: r.id ? val(m, 'actif') : true };
         if (await act('pilotage_rameur_enregistrer', { p_data: data }, 'Rameur enregistré')) { fermer(); vueRameurs(); }
       };
-      const del = m.querySelector('#del'); if (del) del.onclick = async () => {
-        if (!confirm(`Supprimer ${r.prenom} ${r.nom} ? S'il a déjà des sorties, il sera seulement désactivé pour garder le registre.`)) return;
-        const x = await act('pilotage_rameur_supprimer', { p_id: r.id });
-        if (x) { toast(x === 'desactive' ? 'Désactivé (il a des sorties au registre)' : 'Supprimé'); fermer(); vueRameurs(); }
-      };
+      const del = m.querySelector('#del'); if (del) del.onclick = () => { fermer(); supprimerRameur(r); };
     });
 }
 
@@ -650,12 +730,15 @@ async function vueSorties() {
     <div class="card kpi"><span class="l">Bateaux les plus sortis</span><span class="d" style="font-size:15px;color:var(--txt)">${top.length ? top.map(([n, c]) => `${esc(n)} <b>${c}</b>`).join(' · ') : '—'}</span></div>
   </div>
   <section class="card"><h2>Registre des sorties</h2>
-    ${L.length ? `<div class="scroll"><table style="min-width:860px"><thead><tr><th>Date</th><th>Départ</th><th>Retour prévu</th><th>Retour</th><th>Bateau</th><th>Équipage</th><th>Matériel</th><th></th></tr></thead><tbody>
-    ${L.map(s => `<tr><td>${dateFr(s.depart, { weekday: 'short', day: 'numeric', month: 'short' })}</td><td>${heure(s.depart)}</td><td>${heure(s.retour_prevu)}</td>
-      <td>${s.retour ? heure(s.retour) + (s.par_encadrant ? '<div class="small mute">clôturé par un encadrant</div>' : '') : `<span class="badge ${retard(s) ? 'b-hs' : 'b-bl'}">${retard(s) ? 'En retard' : "Sur l'eau"}</span>`}</td>
-      <td class="b">${esc(s.bateau)} <span class="mute small">${esc(s.type)}</span></td><td>${s.rameurs.map(esc).join(', ')}</td>
-      <td>${s.materiel_ok === true ? '<span class="badge b-ok">OK</span>' : s.materiel_ok === false ? `<span class="badge b-at">Problème</span><div class="small mute">${esc(s.signalement || '')}</div>` : '—'}</td>
-      <td class="r">${!s.retour ? `<button class="btn sm" data-clo="${s.id}">Clôturer</button>` : ''}</td></tr>`).join('')}
+    ${L.length ? `<div class="scroll"><table class="rt" style="min-width:860px"><thead><tr><th>Date</th><th>Départ</th><th>Retour prévu</th><th>Retour</th><th>Bateau</th><th>Équipage</th><th>Matériel</th><th></th></tr></thead><tbody>
+    ${L.map(s => `<tr><td class="hm" data-l="Date">${dateFr(s.depart, { weekday: 'short', day: 'numeric', month: 'short' })}</td><td class="hm" data-l="Départ">${heure(s.depart)}</td><td class="hm" data-l="Retour prévu">${heure(s.retour_prevu)}</td>
+      <td class="hm" data-l="Retour">${s.retour ? heure(s.retour) + (s.par_encadrant ? '<div class="small mute">clôturé par un encadrant</div>' : '') : `<span class="badge ${retard(s) ? 'b-hs' : 'b-bl'}">${retard(s) ? 'En retard' : "Sur l'eau"}</span>`}</td>
+      <td class="t"><span class="b">${esc(s.bateau)}</span> <span class="mute small">${esc(s.type)}</span>
+        <div class="om small mute" style="font-weight:400">${dateFr(s.depart, { weekday: 'short', day: 'numeric', month: 'short' })} · ${heure(s.depart)} → ${s.retour ? heure(s.retour) : 'prévu ' + heure(s.retour_prevu)}
+        ${s.retour ? '' : ` <span class="badge ${retard(s) ? 'b-hs' : 'b-bl'}">${retard(s) ? 'En retard' : "Sur l'eau"}</span>`}</div></td>
+      <td class="blk">${s.rameurs.map(esc).join(', ')}</td>
+      <td class="${s.materiel_ok == null ? 'hm' : ''}" data-l="Matériel">${s.materiel_ok === true ? '<span class="badge b-ok">OK</span>' : s.materiel_ok === false ? `<span class="badge b-at">Problème</span><div class="small mute">${esc(s.signalement || '')}</div>` : '—'}</td>
+      <td class="acts">${!s.retour ? `<div class="acts-row"><button class="btn sm" data-clo="${s.id}">Clôturer</button></div>` : ''}</td></tr>`).join('')}
     </tbody></table></div>` : '<div class="empty">Aucune sortie sur la période</div>'}
   </section>`);
   brancherPeriode(vueSorties);
@@ -772,7 +855,7 @@ async function vueReglages() {
       : a.http == null ? '<span class="badge b-gr">En cours</span>'
       : a.http === 200 && !/error|invalid|not/i.test(a.reponse || '') ? '<span class="badge b-ok">Envoyée</span>'
       : `<span class="badge b-hs" title="${esc(a.reponse || '')}">Refusée (${a.http})</span>`;
-    el.innerHTML = '<span class="b">Dernières alertes</span>' + (L.length ? `<div class="scroll"><table style="min-width:560px"><tbody>${L.map(a => `<tr><td class="small">${dCourt(a.cree_le)} ${heure(a.cree_le)}</td><td>${lib[a.type] || a.type}</td><td class="small">${esc(a.texte).replace(/\n/g, '<br>')}</td><td>${etat(a)}${a.statut !== 'envoyee' || a.http !== 200 ? `<div class="small mute">${esc((a.reponse || '').slice(0, 80))}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Aucune alerte envoyée pour l\'instant</div>');
+    el.innerHTML = '<span class="b">Dernières alertes</span>' + (L.length ? `<div class="scroll"><table class="rt" style="min-width:560px"><tbody>${L.map(a => `<tr><td class="small t">${dCourt(a.cree_le)} ${heure(a.cree_le)}</td><td data-l="Type">${lib[a.type] || a.type}</td><td class="small blk">${esc(a.texte).replace(/\n/g, '<br>')}</td><td data-l="État">${etat(a)}${a.statut !== 'envoyee' || a.http !== 200 ? `<div class="small mute">${esc((a.reponse || '').slice(0, 80))}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Aucune alerte envoyée pour l\'instant</div>');
   }
   journal();
   $('#chg').onclick = async () => {

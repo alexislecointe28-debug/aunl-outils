@@ -550,3 +550,21 @@ to anon, authenticated;
 
 -- Premier compte admin (code à changer depuis le site) :
 -- insert into public.acces (nom, role, code_hash) values ('Alexis', 'admin', extensions.crypt('CODE_A_DEFINIR', extensions.gen_salt('bf')));
+
+-- Suppression d'un bateau : définitive s'il n'a aucun historique, sinon retrait du parc (inactif)
+create or replace function public.pilotage_bateau_supprimer(p_jeton text, p_id uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare a acces;
+begin
+  a := _session(p_jeton, 'commission');
+  if exists (select 1 from sorties where bateau_id = p_id) or exists (select 1 from signalements where bateau_id = p_id) then
+    if exists (select 1 from sorties where bateau_id = p_id and retour is null) then raise exception 'Ce bateau est sur l''eau'; end if;
+    update bateaux set statut = 'inactif', statut_motif = 'Retiré du parc' where id = p_id;
+    insert into carnet_bateau (bateau_id, type, texte) values (p_id, 'statut', 'Retiré du parc (' || a.nom || ')');
+    return 'inactif';
+  end if;
+  delete from carnet_bateau where bateau_id = p_id;
+  delete from bateaux where id = p_id;
+  return 'supprime';
+end $$;
+grant execute on function public.pilotage_bateau_supprimer(text, uuid) to anon, authenticated;
