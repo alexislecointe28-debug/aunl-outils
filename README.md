@@ -35,3 +35,10 @@ Adresse : https://aunl-outils.vercel.app/pilotage/
 - Onglets : tableau de bord (coûts, immobilisations, délai de réparation, export CSV / impression), parc, fiche bateau (rangement, réparations, carnet, immobilisations), réparations, rameurs, registre des sorties (export CSV), réglages.
 - Base : `sql/05_pilotage.sql` (tables `acces`, `sessions_pilotage`, `immobilisations`, fonctions `pilotage_*`). Les périodes d'immobilisation sont ouvertes et fermées automatiquement à chaque changement de statut d'un bateau (déclencheur `bateau_statut`).
 - Premier compte admin : voir la dernière ligne commentée de `05_pilotage.sql`.
+
+## Alertes WhatsApp
+
+- Service : CallMeBot (gratuit, usage personnel). Chaque destinataire active le bot depuis son téléphone et reçoit une clé, saisie dans Réglages › Alertes WhatsApp (numéro + clé, bouton de test, journal des 30 dernières alertes).
+- Retards : tâche planifiée `aunl-retards` (pg_cron, toutes les 5 min) → `_verifier_retards()` : sortie non rentrée X min après l'heure prévue (réglage « alerte de retard »), une seule alerte par sortie.
+- Matériel : déclencheur `signalement_alerte` à chaque nouveau signalement (tablette ou site).
+- Envoi : `pg_net` (requête HTTP sortante depuis la base), table `alertes` pour l'historique. Base : `sql/06_alertes.sql`.

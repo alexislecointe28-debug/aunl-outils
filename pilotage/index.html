@@ -695,11 +695,16 @@ async function vueReglages() {
         <div class="small mute">À ouvrir une fois sur la tablette du hangar. Ne pas diffuser : il donne accès au cahier. Changer la clé déconnecte la tablette actuelle (il faudra rouvrir le nouveau lien dessus).</div></div>` : ''}
     </section>
 
-    ${adm ? `<section class="card"><h2>Destinataires des alertes WhatsApp</h2>
+    ${adm ? `<section class="card"><h2>Alertes WhatsApp</h2>
+      <div class="small mute" style="margin-bottom:12px">Chaque destinataire active une fois les alertes sur son téléphone : enregistrer le contact <b>CallMeBot +34 644 71 81 99</b>, lui envoyer sur WhatsApp <b>I allow callmebot to send me messages</b>, puis recopier ici la clé (APIKEY) reçue en réponse. <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">Guide CallMeBot</a> (le numéro du bot peut changer : se fier au guide).</div>
       <div class="grid2">
-        <label class="f">Retards de retour (sécurité)<input type="tel" data-r="whatsapp_securite" value="${v(g.whatsapp_securite)}" placeholder="+33…"></label>
-        <label class="f">Signalements matériel<input type="tel" data-r="whatsapp_materiel" value="${v(g.whatsapp_materiel)}" placeholder="+33…"></label>
-      </div><div class="small mute" style="margin-top:6px">L'envoi automatique des alertes sera branché dans une prochaine étape.</div></section>` : ''}
+        <label class="f">Retards de retour · numéro<input type="tel" data-r="whatsapp_securite" value="${v(g.whatsapp_securite)}" placeholder="+33612345678"></label>
+        <label class="f">Retards de retour · clé CallMeBot<input type="text" data-r="whatsapp_securite_cle" value="${v(g.whatsapp_securite_cle)}" autocomplete="off"></label>
+        <label class="f">Signalements matériel · numéro<input type="tel" data-r="whatsapp_materiel" value="${v(g.whatsapp_materiel)}" placeholder="+33612345678"></label>
+        <label class="f">Signalements matériel · clé CallMeBot<input type="text" data-r="whatsapp_materiel_cle" value="${v(g.whatsapp_materiel_cle)}" autocomplete="off"></label>
+      </div>
+      <div class="bar" style="margin-top:12px"><button class="btn sm" data-test="securite">Tester « retards »</button><button class="btn sm" data-test="materiel">Tester « matériel »</button><span class="small mute">Retard : alerte ${v(g.alerte_retard)} min après l'heure de retour prévue, vérifiée toutes les 5 min. Matériel : à chaque signalement.</span></div>
+      <div id="journal" style="margin-top:14px"></div></section>` : ''}
   </div>
   <aside class="side">
     ${adm ? `<section class="card"><div class="bar" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Accès au site</h2><button class="btn sm" id="nacc">+ Ajouter</button></div>
@@ -750,6 +755,21 @@ async function vueReglages() {
     });
   const na = $('#nacc'); if (na) na.onclick = () => accEd(null);
   document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => accEd(g.acces.find(a => a.id === b.dataset.acc)));
+  document.querySelectorAll('[data-test]').forEach(b => b.onclick = async () => {
+    if (await act('pilotage_alerte_test', { p_type: b.dataset.test }, 'Test envoyé : vérifiez WhatsApp')) setTimeout(journal, 4000);
+  });
+  async function journal() {
+    const el = $('#journal'); if (!el) return;
+    let L; try { L = await rpc('pilotage_alertes'); } catch (e) { return; }
+    const lib = { securite: 'Retard', materiel: 'Matériel', test: 'Test' };
+    const etat = a => a.statut === 'sans_destinataire' ? '<span class="badge b-at">Pas de destinataire</span>'
+      : a.statut === 'erreur' ? '<span class="badge b-hs">Erreur</span>'
+      : a.http == null ? '<span class="badge b-gr">En cours</span>'
+      : a.http === 200 && !/error|invalid|not/i.test(a.reponse || '') ? '<span class="badge b-ok">Envoyée</span>'
+      : `<span class="badge b-hs" title="${esc(a.reponse || '')}">Refusée (${a.http})</span>`;
+    el.innerHTML = '<span class="b">Dernières alertes</span>' + (L.length ? `<div class="scroll"><table style="min-width:560px"><tbody>${L.map(a => `<tr><td class="small">${dCourt(a.cree_le)} ${heure(a.cree_le)}</td><td>${lib[a.type] || a.type}</td><td class="small">${esc(a.texte).replace(/\n/g, '<br>')}</td><td>${etat(a)}${a.statut !== 'envoyee' || a.http !== 200 ? `<div class="small mute">${esc((a.reponse || '').slice(0, 80))}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Aucune alerte envoyée pour l\'instant</div>');
+  }
+  journal();
   $('#chg').onclick = async () => {
     if (await act('pilotage_mon_code', { p_ancien: $('#c0').value, p_nouveau: $('#c1').value }, 'Code changé')) { $('#c0').value = ''; $('#c1').value = ''; }
   };
