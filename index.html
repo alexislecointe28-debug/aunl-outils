@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#12284C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Cahier de sortie · AUNL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#F3F4F6;color:#111827;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font-family:inherit;cursor:pointer}
+textarea,input{font-family:inherit;user-select:text}
+#app{display:flex;flex-direction:column;min-height:100%}
+header{min-height:80px;background:#12284C;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo b{width:46px;height:46px;border-radius:8px;background:#C8102E;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.logo span{font-size:26px;font-weight:700}
+.hright{display:flex;align-items:center;gap:20px}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;font-size:19px;font-weight:700}
+.pill i{width:14px;height:14px;border-radius:50%}
+.ok{background:#E6F4EA;color:#14532D}.ok i{background:#15803D}
+.ko{background:#FEE2E2;color:#7F1D1D}.ko i{background:#B91C1C}
+.clock{font-size:26px;font-weight:600}
+.cond{min-height:68px;background:#fff;border-bottom:2px solid #D1D5DB;display:flex;flex-wrap:wrap;align-items:center;gap:12px 36px;padding:8px 32px}
+.cond .it{display:flex;align-items:center;gap:12px}
+.cond small{display:block;font-size:14px;font-weight:600;color:#4B5563}
+.cond strong{font-size:22px;font-weight:800}
+.cond em{font-style:normal;font-weight:600;color:#9A3412}
+.cond .maj{margin-left:auto;font-size:14px;color:#4B5563}
+main{flex:1;padding:24px 32px;display:flex;flex-direction:column;gap:18px}
+.bar{min-height:76px;background:#12284C;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px}
+.bar h1{margin:0;font-size:24px;font-weight:700;text-align:center;flex:1}
+.back{background:none;border:none;color:#fff;font-size:21px;font-weight:600;display:flex;align-items:center;gap:8px;padding:14px 0;min-width:130px}
+.bar .side{min-width:130px;text-align:right;font-size:20px;font-weight:600}
+.home{display:flex;gap:28px;flex:1}
+.home .col{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+h2{margin:0;font-size:24px;font-weight:700}
+.card{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:2px solid #D1D5DB;border-radius:16px;padding:18px 22px;text-align:left;width:100%}
+.card .t{font-size:25px;font-weight:800}.card .t span{font-weight:500;color:#4B5563}
+.card .s{font-size:18px;color:#374151;margin-top:4px}
+.card .act{background:#12284C;color:#fff;font-size:21px;font-weight:700;padding:16px 24px;border-radius:12px;white-space:nowrap}
+.card.late{background:#FFF4E5;border:3px solid #C2410C}.card.late .act{background:#C2410C}.card.late .s.w{color:#9A3412;font-weight:700}
+.empty{font-size:20px;color:#4B5563;background:#fff;border:2px dashed #D1D5DB;border-radius:16px;padding:28px;text-align:center}
+.go{flex:1;min-height:260px;background:#C8102E;color:#fff;border:none;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.go b{font-size:48px;font-weight:800}.go span{font-size:20px}
+.go:disabled{background:#9CA3AF}
+.aside{width:400px;display:flex;flex-direction:column;gap:16px}
+.box{background:#fff;border:2px solid #D1D5DB;border-radius:16px;padding:16px 20px}
+.box .h{font-size:17px;font-weight:700;color:#991B1B;margin-bottom:4px}
+.box div{font-size:17px;color:#374151}
+.link{align-self:flex-end;background:none;border:none;font-size:18px;font-weight:600;color:#12284C;padding:12px 4px;text-decoration:underline}
+.tabs{display:flex;flex-wrap:wrap;gap:10px}
+.tab{font-size:20px;font-weight:600;padding:13px 22px;border-radius:12px;border:2px solid #D1D5DB;background:#fff;color:#111827}
+.tab.on{border-color:#12284C;background:#12284C;color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.boat{min-height:104px;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:10px 18px;text-align:left;background:#fff;border:2px solid #D1D5DB;color:#111827}
+.boat b{font-size:22px;font-weight:800}.boat span{font-size:16px;font-weight:600;color:#4B5563}
+.boat .c{color:#1D4ED8}
+.boat.off{background:#E5E7EB;border:2px dashed #9CA3AF;color:#6B7280}
+.boat.red{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}.boat.red span{color:#991B1B}
+.row{display:flex;gap:28px;flex:1}
+.lbl{font-size:19px;font-weight:700}
+.sug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sugb{min-height:72px;border-radius:14px;border:2px solid #15803D;background:#E6F4EA;color:#14532D;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 18px;text-align:left}
+.sugb:first-child{background:#15803D;color:#fff;border:none}
+.sugb b{font-size:21px;font-weight:800}.sugb span{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:58px;border-radius:999px;border:2px solid #D1D5DB;background:#fff;font-size:20px;font-weight:600;padding:0 22px;color:#111827}
+.chip.on{border:3px solid #12284C;background:#E8EEF8;color:#12284C;font-weight:700}
+.chip.lo{opacity:.45}
+.abc{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:8px}
+.abc button{height:52px;border-radius:10px;border:2px solid #D1D5DB;background:#fff;font-size:20px;font-weight:700}
+.abc button.on{background:#12284C;color:#fff;border-color:#12284C}
+.seats{width:330px;display:flex;flex-direction:column;gap:12px}
+.seat{background:#fff;border:2px solid #D1D5DB;border-radius:14px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seat small{display:block;font-size:15px;color:#4B5563}.seat b{font-size:22px}
+.seat button{border:none;background:#F3F4F6;border-radius:10px;width:44px;height:44px;font-size:22px;font-weight:700}
+.next{min-height:92px;border-radius:16px;border:none;background:#C8102E;color:#fff;font-size:30px;font-weight:800}
+.next:disabled{background:#9CA3AF}
+.green{background:#15803D}
+.rang{background:#E8EEF8;border:2px solid #12284C;border-radius:14px;padding:14px 18px;font-size:18px;color:#12284C;line-height:1.45}
+.rang b{font-weight:800}
+.durs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.dur{height:170px;border-radius:20px;border:2px solid #D1D5DB;background:#fff;font-size:54px;font-weight:800;color:#111827}
+.dur.on{border:4px solid #12284C;background:#E8EEF8;color:#12284C}
+.recap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#fff;border:2px solid #D1D5DB;border-radius:16px;padding:20px 26px}
+.recap small{display:block;font-size:16px;color:#4B5563}.recap b{font-size:23px}
+.center{max-width:1000px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:26px;align-items:stretch}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.huge{height:210px;border-radius:24px;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.huge b{font-size:52px;font-weight:800}.huge span{font-size:20px}
+textarea{width:100%;height:170px;border-radius:14px;border:2px solid #12284C;background:#fff;padding:16px 18px;font-size:23px;resize:none}
+.choice{min-height:90px;border-radius:14px;border:2px solid #D1D5DB;background:#fff;font-size:21px;font-weight:700;color:#111827}
+.choice.on{border:4px solid #12284C;background:#E8EEF8;color:#12284C}
+.choice.red.on{border-color:#B91C1C;background:#FEE2E2;color:#7F1D1D}
+.pad{display:grid;grid-template-columns:repeat(3,110px);gap:14px;justify-content:center}
+.pad button{height:90px;border-radius:16px;border:2px solid #D1D5DB;background:#fff;font-size:34px;font-weight:700}
+.dots{display:flex;gap:16px;justify-content:center}.dots i{width:22px;height:22px;border-radius:50%;border:3px solid #12284C}.dots i.f{background:#12284C}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111827;color:#fff;font-size:21px;font-weight:600;padding:18px 28px;border-radius:14px;max-width:80%;text-align:center;z-index:9}
+.toast.err{background:#B91C1C}
+.msg{font-size:18px;color:#9A3412;font-weight:700}
+.kbd{display:flex;gap:12px}.kbd input{flex:1;height:58px;border-radius:12px;border:2px solid #D1D5DB;padding:0 16px;font-size:21px}
+.setup{max-width:640px;margin:80px auto;background:#fff;border-radius:16px;padding:32px;font-size:20px;line-height:1.5}
+@media (max-width:900px){.home,.row{flex-direction:column}.aside,.seats{width:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.abc{grid-template-columns:repeat(9,minmax(0,1fr))}.durs,.recap,.big2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SUPA_URL = 'https://oxztmqkucrioplkoxpml.supabase.co';
+const SUPA_KEY = 'sb_publishable_HCWb1x67m0hIt4ETptho5Q_HqZ7bzAn';
+const LAT = 45.796, LON = 4.846; // AUNL, quai Clémenceau
+const STATION = 'U471001003';   // Saône à Couzon-au-Mont-d'Or (Vigicrues / Hub'Eau)
+
+// Clé de la tablette : transmise une fois via #cle=... puis gardée sur l'appareil
+(function(){ const m = location.hash.match(/cle=([^&]+)/); if (m) { try { localStorage.setItem('aunl_cle', m[1]); } catch(e){} history.replaceState(null,'',location.pathname); } })();
+let CLE = null; try { CLE = localStorage.getItem('aunl_cle'); } catch(e){}
+
+const S = { screen:'home', data:null, cond:{}, dep:null, ret:null, pin:null, pinAt:0, pinBuf:'', pinNext:null, enc:{}, tabType:'1x', letter:null, sugg:null, newR:false, busy:false };
+const $ = (h) => { const t=document.createElement('template'); t.innerHTML=h.trim(); return t.content; };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = (d) => { const x=new Date(d); return x.getHours()+' h '+String(x.getMinutes()).padStart(2,'0'); };
+const nomCourt = (r) => r ? (r.prenom + ' ' + (r.nom||'').charAt(0) + '.') : '?';
+
+async function rpc(fn, args){
+  const r = await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_cle:CLE},args||{}))});
+  const t = await r.text(); let j=null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
+  if (!r.ok) throw new Error((j && j.message) || 'Erreur réseau');
+  return j;
+}
+function toast(m, err){ document.querySelectorAll('.toast').forEach(e=>e.remove()); const d=document.createElement('div'); d.className='toast'+(err?' err':''); d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(), err?6000:3500); }
+
+async function load(){ try { S.data = await rpc('tablette_etat'); } catch(e){ toast(e.message, true); } render(); }
+
+// ---------- Conditions : vent (Open-Meteo) + Saône à Couzon (Hub'Eau) ----------
+const CARD = ['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'];
+async function loadCond(){
+  try {
+    const m = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=Europe%2FParis').then(x=>x.json());
+    S.cond.vent = m.current;
+  } catch(e){}
+  try {
+    const since = new Date(Date.now()-24*3600e3).toISOString().slice(0,10);
+    const [q,h] = await Promise.all(['Q','H'].map(g => fetch('https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite='+STATION+'&grandeur_hydro='+g+'&size=1&date_debut_obs='+since).then(x=>x.json()).catch(()=>null)));
+    S.cond.q = q && q.data && q.data[0]; S.cond.h = h && h.data && h.data[0];
+  } catch(e){}
+  S.cond.at = new Date(); if (S.screen==='home') render();
+}
+function condHTML(){
+  const v = S.cond.vent, q = S.cond.q, h = S.cond.h;
+  let vent = '<div class="it"><div><small>Vent</small><strong>—</strong></div></div>';
+  if (v){ const dir = CARD[Math.round(v.wind_direction_10m/45)%8];
+    vent = '<div class="it"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#12284C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(v.wind_direction_10m+180)+'deg)" aria-hidden="true"><path d="M12 20V4"/><path d="M6 10l6-6 6 6"/></svg><div><small>Vent · '+dir+'</small><strong>'+Math.round(v.wind_speed_10m)+' km/h <em>· rafales '+Math.round(v.wind_gusts_10m)+' km/h</em></strong></div></div>'; }
+  let eau = '';
+  if (q) eau += '<strong>'+Math.round(q.resultat_obs/1000)+' m³/s</strong>';
+  if (h) eau += (eau?' <em style="color:#4B5563">· </em>':'')+'<strong>'+(h.resultat_obs/1000).toFixed(2).replace('.',',')+' m</strong>';
+  const saone = '<div class="it"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#12284C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><div><small>Saône à Couzon · '+(q?'débit':'hauteur')+(q&&h?' et hauteur':'')+'</small>'+(eau||'<strong>—</strong>')+'</div></div>';
+  return '<div class="cond">'+vent+saone+'<div class="maj">'+(S.cond.at?'Mis à jour à '+hm(S.cond.at):'')+'</div></div>';
+}
+
+// ---------- Utilitaires bateaux ----------
+function places(t){ t=(t||'').toLowerCase(); const n=parseInt(t,10)||1; return n + (t.includes('+')?1:0); }
+function famille(b){ const t=(b.type||'').toLowerCase();
+  if (b.prive) return 'prive';
+  if (t.includes('y')) return 'yol';
+  if (t.includes('cano') || t==='p') return 'can';
+  if (t.startsWith('1')) return '1x'; if (t.startsWith('2')) return '2x'; if (t.startsWith('4')) return '4'; if (t.startsWith('8')) return '8';
+  return 'can'; }
+const FAM = [['1x','Skiffs 1x'],['2x','Doubles'],['4','Quatre'],['8','Huit'],['yol','Yolettes'],['can','Canoës · planche'],['prive','Privés']];
+function rackTxt(code){ if(!code) return null; const d = S.data && S.data.racks && S.data.racks[code]; return code==='Cour' ? 'dans la cour' : 'au rack '+code+(d?' ('+d+')':''); }
+function rangement(b){
+  const lieu = b.lieu ? (b.lieu==='Quai'?'sur le quai':b.lieu==='Garage'?'au garage':'dans la cour') : 'emplacement non renseigné';
+  const parts = ['<b>Bateau</b> : '+lieu+(b.repere?', n° '+esc(b.repere):'')];
+  if (b.pelles_couple) parts.push('<b>Pelles de couple</b> : '+esc(rackTxt(b.pelles_couple)));
+  if (b.pelles_pointe) parts.push('<b>Pelles de pointe</b> : '+esc(rackTxt(b.pelles_pointe)));
+  if (b.numeros_pelles) parts.push('<b>N° de pelles</b> : '+esc(b.numeros_pelles));
+  if (!b.pelles_couple && !b.pelles_pointe) parts.push('<b>Pelles</b> : emplacement non renseigné');
+  return parts.join('<br>');
+}
+const rameur = (id) => (S.data.rameurs||[]).find(r=>r.id===id);
+const bateau = (id) => (S.data.bateaux||[]).find(b=>b.id===id);
+
+// ---------- Écrans ----------
+function header(){
+  const pe = S.data && S.data.plan_eau; const ouvert = !pe || pe.ouvert !== false;
+  return '<header><div class="logo"><b>AUNL</b><span>Cahier de sortie</span></div><div class="hright"><div class="pill '+(ouvert?'ok':'ko')+'"><i></i>'+(ouvert?'Plan d\'eau ouvert':'Plan d\'eau fermé'+(pe.motif?' · '+esc(pe.motif):''))+'</div><div class="clock">'+hm(new Date())+'</div></div></header>';
+}
+function bar(title, back, side){ return '<div class="bar"><button class="back" data-a="'+back+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'+(back==='home'?'Annuler':'Retour')+'</button><h1>'+title+'</h1><div class="side">'+(side||'')+'</div></div>'; }
+
+function vHome(){
+  const d = S.data; const now = Date.now();
+  const ouvert = !d.plan_eau || d.plan_eau.ouvert !== false;
+  const cards = d.sorties.map(s => {
+    const late = new Date(s.retour_prevu).getTime() < now; const mins = Math.round((now-new Date(s.retour_prevu).getTime())/60000);
+    return '<button class="card'+(late?' late':'')+'" data-a="retour" data-id="'+s.id+'"><div><div class="t">'+esc(s.bateau)+' <span>· '+esc(s.type)+'</span></div><div class="s">'+esc((s.rameurs||[]).join(' · '))+'</div><div class="s'+(late?' w':'')+'">'+(late?'En retard de '+mins+' min · retour prévu '+hm(s.retour_prevu):'Parti à '+hm(s.depart)+' · retour prévu '+hm(s.retour_prevu))+'</div></div><div class="act">Je rentre</div></button>';
+  }).join('') || '<div class="empty">Personne sur l\'eau pour l\'instant</div>';
+  const bloques = d.bateaux.filter(b => !b.prive && (b.statut==='hs'||b.statut==='atelier'||b.bloque));
+  return header()+condHTML()+'<main><div class="home"><section class="col"><h2>Sur l\'eau en ce moment · '+d.sorties.length+'</h2>'+cards+'</section><aside class="aside"><button class="go" data-a="partir" '+(ouvert?'':'disabled')+'><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><b>Je pars</b><span>'+(ouvert?'Inscrire une sortie':'Départs bloqués')+'</span></button>'+(bloques.length?'<div class="box"><div class="h">Bateaux indisponibles</div>'+bloques.slice(0,6).map(b=>'<div>'+esc(b.nom)+(b.motif?' · '+esc(b.motif):'')+'</div>').join('')+(bloques.length>6?'<div>+ '+(bloques.length-6)+' autres</div>':'')+'</div>':'')+'<button class="link" data-a="enc">Espace encadrant</button></aside></div></main>';
+}
+
+function vBateau(){
+  const list = S.data.bateaux.filter(b => famille(b)===S.tabType);
+  const tiles = list.map(b => {
+    let cls='boat', sub = (b.repere?b.repere+' · ':'') + (b.usage==='C'?'<span class="c">Compétition</span>':b.usage==='L'?'Loisir':b.usage==='P'?'Privé':'Loisir et compétition');
+    let dis = false;
+    if (b.sur_l_eau){ cls+=' off'; sub='Sur l\'eau'; dis=true; }
+    else if (b.statut==='hs'||b.statut==='atelier'||b.bloque){ cls+=' red'; sub=(b.statut==='atelier'?'À l\'atelier':'Immobilisé')+(b.motif?' · '+esc(b.motif):''); dis=true; }
+    else if (b.statut==='prete'){ cls+=' off'; sub='Prêté'; dis=true; }
+    return '<button class="'+cls+'" data-a="pickBoat" data-id="'+b.id+'" '+(dis?'disabled':'')+'><b>'+esc(b.nom)+'</b><span>'+sub+'</span></button>';
+  }).join('') || '<div class="empty" style="grid-column:1/-1">Aucun bateau dans cette catégorie</div>';
+  return bar('Étape 1 sur 3 · Quel bateau ?','home')+'<main><div class="tabs">'+FAM.map(([k,l])=>'<button class="tab'+(S.tabType===k?' on':'')+'" data-a="tab" data-id="'+k+'">'+l+'</button>').join('')+'</div><div class="grid">'+tiles+'</div></main>';
+}
+
+function vRameurs(){
+  const dep = S.dep, b = bateau(dep.bateau), n = places(b.type), sug = S.sugg || {};
+  const sel = dep.rameurs;
+  const name = id => nomCourt(rameur(id));
+  const eq = (sug.equipages||[]).filter(e => e.ids.every(id=>rameur(id))).slice(0,2);
+  const eqHTML = eq.length ? '<div class="lbl" style="color:#14532D">Équipages fréquents sur '+esc(b.nom)+' · un seul geste</div><div class="sug">'+eq.map((e,i)=>'<button class="sugb" data-a="eq" data-id="'+i+'"><b>'+esc(e.ids.map(name).join(' · '))+'</b><span>'+e.nb+' sortie'+(e.nb>1?'s':'')+' ensemble</span></button>').join('')+'</div>' : '';
+  const chip = id => { const r=rameur(id); if(!r) return ''; const on = sel.includes(id); const lo = b.usage==='C' && r.categorie==='loisir'; return '<button class="chip'+(on?' on':'')+(lo?' lo':'')+'" data-a="toggleR" data-id="'+id+'">'+esc(nomCourt(r))+(on?' ✓':'')+'</button>'; };
+  const part = (sug.partenaires||[]).filter(id=>!sel.includes(id)).slice(0,5);
+  const cren = (sug.creneau||[]).filter(id=>!sel.includes(id) && !part.includes(id)).slice(0,6);
+  let lettre = '';
+  if (S.letter){ const L = S.letter; const lst = S.data.rameurs.filter(r => (r.nom||'').toUpperCase().startsWith(L) || (r.prenom||'').toUpperCase().startsWith(L));
+    lettre = '<div class="chips">'+(lst.map(r=>chip(r.id)).join('') || '<span style="font-size:18px;color:#4B5563">Personne avec cette lettre</span>')+'</div>'; }
+  const firstName = sel.length ? name(sel[0]) : '';
+  const seats = Array.from({length:n},(_,i)=>'<div class="seat"><div><small>Place '+(i+1)+(n>1&&i===n-1&&(b.type||'').includes('+')?' · barreur':'')+'</small><b>'+(sel[i]?esc(name(sel[i])):'—')+'</b></div>'+(sel[i]?'<button data-a="toggleR" data-id="'+sel[i]+'" aria-label="Retirer">×</button>':'')+'</div>').join('');
+  const warn = (b.usage==='C' && sel.some(id => (rameur(id)||{}).categorie==='loisir')) ? '<div class="msg">Bateau réservé à la compétition : un rameur loisir ne peut pas le prendre.</div>' : '';
+  const nouveau = S.newR ? '<div class="kbd"><input id="np" placeholder="Prénom" autocomplete="off"><input id="nn" placeholder="Nom" autocomplete="off"><button class="tab on" data-a="saveNew">Ajouter</button></div>' : '<button class="link" style="align-self:flex-start" data-a="newR">Je ne suis pas dans la liste</button>';
+  return bar('Étape 2 sur 3 · Qui rame ?','partir', esc(b.nom)+' · '+esc(b.type))+'<main><div class="row"><section style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">'+
+    '<div class="rang">'+rangement(b)+'</div>'+eqHTML+
+    (part.length?'<div class="lbl">Rament souvent avec '+esc(firstName)+'</div><div class="chips">'+part.map(chip).join('')+'</div>':'')+
+    (cren.length?'<div class="lbl" style="color:#374151">Habitués de ce créneau</div><div class="chips">'+cren.map(chip).join('')+'</div>':'')+
+    '<div class="lbl" style="color:#4B5563">'+(S.data.rameurs.length?'Quelqu\'un d\'autre ? Touchez l\'initiale':'Liste des rameurs en cours de chargement par le club')+'</div><div class="abc">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button class="'+(S.letter===l?'on':'')+'" data-a="letter" data-id="'+l+'">'+l+'</button>').join('')+'</div>'+lettre+nouveau+warn+
+    '</section><aside class="seats"><div class="lbl">Équipage · '+n+' place'+(n>1?'s':'')+'</div>'+seats+'<div style="flex:1"></div><button class="next" data-a="toDuree" '+(sel.length&&!warn?'':'disabled')+'>Suivant</button></aside></div></main>';
+}
+
+function vDuree(){
+  const dep=S.dep, b=bateau(dep.bateau), max = +(S.data.duree_max_min||120);
+  const opts=[60,90,120].filter(m=>m<=max);
+  const fin = dep.duree ? hm(Date.now()+dep.duree*60000) : '—';
+  return bar('Étape 3 sur 3 · Combien de temps ?','toRameurs', esc(b.nom))+'<main><div class="center"><div class="durs">'+opts.map(m=>'<button class="dur'+(dep.duree===m?' on':'')+'" data-a="dur" data-id="'+m+'">'+(m===60?'1 h':m===90?'1 h 30':'2 h')+'</button>').join('')+'</div>'+
+    '<div class="recap"><div><small>Bateau</small><b>'+esc(b.nom)+'</b></div><div><small>Équipage</small><b>'+esc(dep.rameurs.map(id=>nomCourt(rameur(id))).join(' · '))+'</b></div><div><small>Retour prévu</small><b>avant '+fin+'</b></div></div>'+
+    '<div class="rang">'+rangement(b)+'</div><button class="next green" data-a="partirOk" '+(dep.duree&&!S.busy?'':'disabled')+'>C\'est parti</button></div></main>';
+}
+
+function vRetour(){
+  const s = S.data.sorties.find(x=>x.id===S.ret.id); if(!s){ S.screen='home'; return vHome(); }
+  const dur = Math.round((Date.now()-new Date(s.depart).getTime())/60000);
+  return bar('Bon retour !','home', hm(new Date()))+'<main><div class="center" style="align-items:center;text-align:center"><div><div style="font-size:30px;font-weight:800">'+esc(s.bateau)+' · '+esc((s.rameurs||[]).join(' · '))+'</div><div style="font-size:21px;color:#4B5563;margin-top:6px">Sortie de '+Math.floor(dur/60)+' h '+String(dur%60).padStart(2,'0')+' · partie à '+hm(s.depart)+'</div></div><div style="font-size:42px;font-weight:800;color:#12284C">Le matériel est OK ?</div><div class="big2" style="width:100%"><button class="huge" style="background:#15803D" data-a="retOk"><b>Oui</b><span>Tout est en ordre</span></button><button class="huge" style="background:#C2410C" data-a="retKo"><b>Non</b><span>Je signale un problème</span></button></div></div></main>';
+}
+
+function vSignal(){
+  const r = S.ret;
+  return bar('Problème sur '+esc(r.bateauNom),'retourBack')+'<main><div class="center"><label class="lbl" for="pb" style="font-size:24px">Qu\'est-ce qui ne va pas ?</label><textarea id="pb" placeholder="Ex. : écrou manquant sur le portant bâbord, place 2">'+esc(r.desc||'')+'</textarea><div class="lbl">Le bateau peut-il ressortir ?</div><div class="big2"><button class="choice'+(r.bloquant===false?' on':'')+'" data-a="bloq" data-id="0">Oui, à réparer bientôt</button><button class="choice red'+(r.bloquant===true?' on':'')+'" data-a="bloq" data-id="1">Non, bateau à bloquer</button></div><div style="font-size:17px;color:#4B5563">La commission matériel est prévenue. Si le bateau est bloqué, il passe en rouge et personne ne peut le prendre.</div><button class="next" style="background:#C2410C" data-a="sendSignal" '+(r.bloquant===undefined||S.busy?'disabled':'')+'>Envoyer</button></div></main>';
+}
+
+function vPin(){
+  return bar('Espace encadrant','home')+'<main><div class="center" style="max-width:420px;align-items:center"><div style="font-size:24px;font-weight:700">Code encadrant</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<S.pinBuf.length?'f':'')+'"></i>').join('')+'</div><div class="pad">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button data-a="pin" data-id="'+k+'">'+k+'</button>').join('')+'</div></div></main>';
+}
+
+function vEnc(){
+  const d=S.data, pe=d.plan_eau||{ouvert:true}, ouvert = pe.ouvert!==false;
+  const motifs=['Crue','Vent','Brouillard','Nuit','Autre'];
+  const list = d.sorties.map(s=>'<div class="card" style="cursor:default"><div><div class="t">'+esc(s.bateau)+'</div><div class="s">'+esc((s.rameurs||[]).join(' · '))+' · retour prévu '+hm(s.retour_prevu)+'</div></div><div style="display:flex;gap:10px"><button class="tab" data-a="prol" data-id="'+s.id+'">+30 min</button><button class="tab on" data-a="clot" data-id="'+s.id+'">Il est rentré</button></div></div>').join('') || '<div class="empty">Aucune sortie en cours</div>';
+  return bar('Espace encadrant','home','')+'<main><div class="row"><section style="flex:1;display:flex;flex-direction:column;gap:16px"><h2>Plan d\'eau</h2><div class="box" style="display:flex;flex-direction:column;gap:16px"><div class="pill '+(ouvert?'ok':'ko')+'" style="align-self:flex-start"><i></i>'+(ouvert?'Ouvert':'Fermé'+(pe.motif?' · '+esc(pe.motif):''))+'</div>'+(ouvert?'<div class="lbl">Motif de fermeture</div><div class="chips">'+motifs.map(m=>'<button class="chip'+(S.enc.motif===m?' on':'')+'" data-a="motif" data-id="'+m+'">'+m+'</button>').join('')+'</div><button class="next" style="background:#B91C1C" data-a="fermer" '+(S.enc.motif?'':'disabled')+'>Fermer le plan d\'eau</button>':'<button class="next green" data-a="ouvrir">Rouvrir le plan d\'eau</button>')+'</div></section><section style="flex:1;display:flex;flex-direction:column;gap:14px"><h2>Sorties en cours</h2>'+list+'</section></div></main>';
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if (!CLE){ app.innerHTML = '<div class="setup"><b>Tablette non configurée.</b><br>Ouvrez le lien d\'installation fourni par la commission (il contient la clé de la tablette).</div>'; return; }
+  if (!S.data){ app.innerHTML = '<div class="setup">Chargement…</div>'; return; }
+  const v = {home:vHome, bateau:vBateau, rameurs:vRameurs, duree:vDuree, retour:vRetour, signal:vSignal, pin:vPin, enc:vEnc}[S.screen] || vHome;
+  const keep = document.getElementById('pb') ? document.getElementById('pb').value : null;
+  app.innerHTML = v();
+  if (keep !== null && document.getElementById('pb')) document.getElementById('pb').value = keep;
+}
+
+// ---------- Actions ----------
+const pinOk = () => S.pin && (Date.now()-S.pinAt < 5*60e3);
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
+  lastTouch = Date.now();
+  const a = el.dataset.a, id = el.dataset.id;
+  try {
+    switch(a){
+      case 'home': S.screen='home'; S.dep=null; S.ret=null; await load(); return;
+      case 'partir': S.dep={bateau:null,rameurs:[],duree:null}; S.screen='bateau'; break;
+      case 'tab': S.tabType=id; break;
+      case 'pickBoat': S.dep.bateau=id; S.dep.rameurs=[]; S.letter=null; S.newR=false; S.sugg=await rpc('tablette_suggestions',{p_bateau:id}); S.screen='rameurs'; break;
+      case 'toRameurs': S.screen='rameurs'; break;
+      case 'eq': { const e = (S.sugg.equipages||[]).filter(e => e.ids.every(i=>rameur(i)))[+id]; const n=places(bateau(S.dep.bateau).type); S.dep.rameurs = e.ids.slice(0,n); break; }
+      case 'toggleR': { const s=S.dep.rameurs, n=places(bateau(S.dep.bateau).type); const i=s.indexOf(id); if(i>=0) s.splice(i,1); else if(s.length<n) s.push(id); else { toast('Toutes les places sont prises', true); break; }
+        if (s.length===1){ try{ const p = await rpc('tablette_suggestions',{p_bateau:S.dep.bateau,p_rameur:s[0]}); S.sugg.partenaires=p.partenaires; }catch(e){} } break; }
+      case 'letter': S.letter = S.letter===id ? null : id; break;
+      case 'newR': S.newR=true; render(); setTimeout(()=>{ const i=document.getElementById('np'); if(i) i.focus(); },50); return;
+      case 'saveNew': { const p=document.getElementById('np').value, n=document.getElementById('nn').value; const rid = await rpc('tablette_ajouter_rameur',{p_prenom:p,p_nom:n}); await load(); S.newR=false; S.dep.rameurs.push(rid); S.screen='rameurs'; toast('Ajouté : la commission vérifiera la fiche'); break; }
+      case 'toDuree': S.dep.duree = S.dep.duree || null; S.screen='duree'; break;
+      case 'dur': S.dep.duree=+id; break;
+      case 'partirOk': S.busy=true; render(); await rpc('tablette_depart',{p_bateau:S.dep.bateau,p_rameurs:S.dep.rameurs,p_duree_min:S.dep.duree}); S.busy=false; toast('Bonne sortie ! Retour prévu avant '+hm(Date.now()+S.dep.duree*60000)); S.dep=null; S.screen='home'; await load(); return;
+      case 'retour': { const s=S.data.sorties.find(x=>x.id===id); S.ret={id, bateauNom:s.bateau}; S.screen='retour'; break; }
+      case 'retourBack': S.screen='retour'; break;
+      case 'retOk': await rpc('tablette_retour',{p_sortie:S.ret.id,p_ok:true}); toast('Retour enregistré. Merci !'); S.ret=null; S.screen='home'; await load(); return;
+      case 'retKo': S.screen='signal'; break;
+      case 'bloq': S.ret.desc=(document.getElementById('pb')||{}).value; S.ret.bloquant = id==='1'; break;
+      case 'sendSignal': { const desc=(document.getElementById('pb').value||'').trim(); if(!desc){ toast('Décrivez le problème en quelques mots', true); return; } S.busy=true; render();
+        await rpc('tablette_retour',{p_sortie:S.ret.id,p_ok:false,p_description:desc,p_bloquant:S.ret.bloquant}); S.busy=false; toast('Signalement envoyé à la commission matériel. Merci !'); S.ret=null; S.screen='home'; await load(); return; }
+      case 'enc': if (pinOk()){ S.screen='enc'; S.enc={}; } else { S.pinBuf=''; S.screen='pin'; } break;
+      case 'pin': if (id==='⌫') S.pinBuf=S.pinBuf.slice(0,-1); else if (S.pinBuf.length<4) S.pinBuf+=id;
+        if (S.pinBuf.length===4){ const p=S.pinBuf; S.pinBuf=''; try{ await rpc('encadrant_verifier',{p_pin:p}); S.pin=p; S.pinAt=Date.now(); S.enc={}; S.screen='enc'; }catch(e){ toast('Code incorrect', true); } } break;
+      case 'motif': S.enc.motif=id; break;
+      case 'fermer': await rpc('encadrant_plan_eau',{p_pin:S.pin,p_ouvert:false,p_motif:S.enc.motif}); S.pinAt=Date.now(); await load(); toast('Plan d\'eau fermé'); return;
+      case 'ouvrir': await rpc('encadrant_plan_eau',{p_pin:S.pin,p_ouvert:true}); S.pinAt=Date.now(); S.enc={}; await load(); toast('Plan d\'eau rouvert'); return;
+      case 'clot': await rpc('encadrant_cloturer',{p_pin:S.pin,p_sortie:id}); S.pinAt=Date.now(); await load(); toast('Sortie clôturée'); return;
+      case 'prol': await rpc('encadrant_prolonger',{p_pin:S.pin,p_sortie:id,p_min:30}); S.pinAt=Date.now(); await load(); toast('Retour prévu repoussé de 30 min'); return;
+    }
+  } catch(e){ S.busy=false; toast(e.message, true); }
+  render();
+});
+
+// Retour automatique à l'accueil après 2 min sans toucher l'écran
+let lastTouch = Date.now();
+document.addEventListener('pointerdown', ()=> lastTouch = Date.now());
+setInterval(()=>{ if (S.screen!=='home' && Date.now()-lastTouch > 120e3){ S.screen='home'; S.dep=null; S.ret=null; load(); } }, 10e3);
+setInterval(()=>{ if (S.screen==='home') load(); else if (S.screen==='enc') load(); }, 30e3);
+setInterval(loadCond, 10*60e3);
+setInterval(()=>{ if (S.screen==='home') render(); }, 60e3);
+try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); } catch(e){}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){} load(); } });
+
+render(); if (CLE){ load(); loadCond(); }
+</script>
+</body>
+</html>

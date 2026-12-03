@@ -1,0 +1,27 @@
+# Outils AUNL
+
+Outils numériques de l'Aviron Union Nautique de Lyon.
+
+| Outil | Rôle | Emplacement |
+|---|---|---|
+| Cahier de sortie | Registre des sorties sur tablette au hangar (sécurité, assurance, remontée des problèmes matériel) | `index.html` (racine) |
+| Suivi des réparations | Site de pilotage de la commission matériel | à venir (`pilotage/`) |
+
+## Fonctionnement
+
+- Base de données : Supabase, organisation « AUNL », projet `aunl-outils` (serveur Europe).
+- Les tables sont fermées (RLS) : la tablette passe uniquement par des fonctions SQL protégées par une clé propre à la tablette, et l'espace encadrant par un code.
+- Les scripts SQL sont dans `sql/` (dans l'ordre). La clé de tablette et le code encadrant réels ne sont pas dans ce dépôt : ils sont dans la table `parametres` de la base.
+
+## Installer une tablette
+
+Ouvrir une fois le lien d'installation `…/aunl-outils/#cle=<clé de la tablette>` : la clé est gardée sur l'appareil, puis « Ajouter à l'écran d'accueil » pour l'utiliser en plein écran.
+
+## Sources des données affichées
+
+- Vent : Open-Meteo (position du club).
+- Saône : Hub'Eau / Vigicrues, station de Couzon-au-Mont-d'Or (U471001003) — débit si publié dans les dernières 24 h, sinon hauteur d'eau.
+
+## Passation
+
+Le dépôt, la base Supabase et l'hébergement peuvent être transférés à un compte du club : voir la note de passation dans le projet AUNL.

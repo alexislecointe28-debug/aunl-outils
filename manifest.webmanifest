@@ -1,0 +1,10 @@
+{
+  "name": "Cahier de sortie AUNL",
+  "short_name": "Cahier AUNL",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#F3F4F6",
+  "theme_color": "#12284C",
+  "lang": "fr"
+}
