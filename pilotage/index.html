@@ -439,10 +439,10 @@ async function editeurSignalement(g, bateauId, apres) {
 let FILTRE_PARC = { q: '', f: 'tous', t: '', tri: 'nom' };
 // Ordre naturel des types : nombre de places, couple avant pointe, sans barreur avant barré
 function cleType(t) {
-  const m = String(t || '').trim().match(/^(\d+)\s*([x\-+]*)\s*([x\-+]*)/i);
-  if (!m) return [99, String(t || '').toLowerCase()];
-  const suf = (m[2] + m[3]).toLowerCase();
-  return [Number(m[1]), (suf.includes('x') ? 'a' : 'b') + (suf.includes('+') ? '2' : '1') + suf];
+  const s = String(t || '').trim().toLowerCase(), m = s.match(/^(\d+)/);
+  if (!m) return [99, s];
+  const famille = /cano/.test(s) ? 'd' : /y/.test(s) ? 'c' : /x/.test(s) ? 'a' : 'b';
+  return [Number(m[1]), famille + (s.includes('+') ? '2' : '1') + (s.includes('/') ? '1' : '0') + s];
 }
 const cmpType = (a, b) => { const x = cleType(a), y = cleType(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0); };
 async function vueParc() {
