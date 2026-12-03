@@ -521,12 +521,16 @@ async function vueParc() {
         <td class="r ${b.ouverts ? '' : 'hm'}" data-l="Signalements">${b.ouverts ? `<span class="badge b-at">${b.ouverts} ouvert${b.ouverts > 1 ? 's' : ''}</span>` : '—'}</td>
         <td class="r ${b.sorties_saison ? '' : 'hm'}" data-l="Sorties saison">${b.sorties_saison || '—'}</td>
         <td class="${b.derniere_sortie ? '' : 'hm'}" data-l="Dernière sortie">${b.derniere_sortie ? dCourt(b.derniere_sortie) : '—'}</td>
-        ${com ? `<td class="acts"><div class="acts-row"><button class="btn sm" data-mod="${b.id}">Modifier</button><button class="btn sm d" data-sup="${b.id}">Supprimer</button></div></td>` : ''}</tr>`).join('')}
+        ${com ? `<td class="acts"><div class="acts-row"><button class="btn sm" data-rang="${b.id}">Rangement</button><button class="btn sm" data-mod="${b.id}">Modifier</button><button class="btn sm d" data-sup="${b.id}">Supprimer</button></div></td>` : ''}</tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Aucun bateau</div>');
     document.querySelectorAll('[data-b]').forEach(t => t.onclick = () => location.hash = '#bateau/' + t.dataset.b);
     document.querySelectorAll('[data-mod]').forEach(x => x.onclick = async e => {
       e.stopPropagation();
       try { editeurBateau(await rpc('pilotage_bateau', { p_id: x.dataset.mod }), vueParc); } catch (err) { toast(err.message, true); }
+    });
+    document.querySelectorAll('[data-rang]').forEach(x => x.onclick = async e => {
+      e.stopPropagation();
+      try { editeurRangement(await rpc('pilotage_bateau', { p_id: x.dataset.rang }), vueParc); } catch (err) { toast(err.message, true); }
     });
     document.querySelectorAll('[data-sup]').forEach(x => x.onclick = e => { e.stopPropagation(); supprimerBateau(C.parc.find(b => b.id === x.dataset.sup), vueParc); });
   };
@@ -597,7 +601,7 @@ async function vueBateau(id) {
       </section>
     </div>
     <aside class="side">
-      <section class="card info"><h2>Rangement</h2><dl>
+      <section class="card info"><div class="bar" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Rangement</h2>${peut('commission') ? '<button class="btn sm" id="rang">Modifier le rangement</button>' : ''}</div><dl>
         <dt>Bateau</dt><dd>${esc(b.lieu || '—')}${b.repere ? ' · n° ' + esc(b.repere) : ''}</dd>
         <dt>Pelles couple</dt><dd>${rackLib(b.pelles_couple, rs)}</dd>
         <dt>Pelles pointe</dt><dd>${rackLib(b.pelles_pointe, rs)}</dd>
@@ -623,6 +627,7 @@ async function vueBateau(id) {
   $('#stat').onclick = () => changerStatut(b, () => vueBateau(id));
   $('#carnet').onclick = () => ajouterCarnet(b, () => vueBateau(id));
   const mod = $('#mod'); if (mod) mod.onclick = () => editeurBateau(b);
+  const rg = $('#rang'); if (rg) rg.onclick = () => editeurRangement(b, () => vueBateau(id));
   const sup = $('#sup'); if (sup) sup.onclick = () => supprimerBateau(b);
   document.querySelectorAll('[data-del]').forEach(x => x.onclick = async () => {
     if (!confirm('Supprimer cette ligne du carnet ?')) return;
@@ -667,6 +672,36 @@ function supprimerBateau(b, apres) {
     (m, fermer) => m.querySelector('#ok').onclick = async () => {
       const r = await act('pilotage_bateau_supprimer', { p_id: b.id });
       if (r) { toast(r === 'inactif' ? b.nom + ' retiré du parc (historique conservé)' : b.nom + ' supprimé'); fermer(); C.parc = null; apres ? apres() : (location.hash = '#parc'); }
+    });
+}
+
+// Modification rapide du rangement, avec le plan du garage qui se met à jour en direct
+async function editeurRangement(b, apres) {
+  let rs; try { rs = await racks(); } catch (e) { return toast(e.message, true); }
+  const r = { lieu: b.lieu || '', repere: b.repere || '', pelles_couple: b.pelles_couple || '', pelles_pointe: b.pelles_pointe || '', numeros_pelles: b.numeros_pelles || '' };
+  const opts = v => '<option value="">Aucun</option>' + rs.map(x => `<option value="${esc(x.code)}" ${x.code === v ? 'selected' : ''}>${esc(x.code)} · ${esc(x.description)}</option>`).join('');
+  modal(`<h3>Rangement de ${esc(b.nom)} <span class="mute" style="font-weight:500">${esc(b.type)}</span></h3>
+    <label class="f">Emplacement du bateau</label>
+    <div class="chips">${['Cour', 'Garage', 'Quai'].map(l => `<button class="chip ${r.lieu === l ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}<button class="chip ${r.lieu ? '' : 'on'}" data-l="">Non renseigné</button></div>
+    <div class="grid2">
+      <label class="f">N° d'emplacement du bateau<input type="text" name="repere" value="${esc(r.repere)}"></label>
+      <label class="f">N° des pelles (vide = n° du bateau)<input type="text" name="numeros_pelles" value="${esc(r.numeros_pelles)}"></label>
+      <label class="f">Rack pelles de couple<select name="pelles_couple">${opts(r.pelles_couple)}</select></label>
+      <label class="f">Rack pelles de pointe<select name="pelles_pointe">${opts(r.pelles_pointe)}</select></label>
+    </div>
+    <div id="apercu"></div>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+    (m, fermer) => {
+      const lire = () => { ['repere', 'numeros_pelles', 'pelles_couple', 'pelles_pointe'].forEach(k => r[k] = val(m, k)); };
+      const apercu = () => { lire(); const v = planSVG({ ...b, ...r }); m.querySelector('#apercu').innerHTML = v || '<div class="small mute">Pas de plan : le bateau et ses pelles ne sont pas dans le garage.</div>'; };
+      m.querySelectorAll('[data-l]').forEach(c => c.onclick = () => { r.lieu = c.dataset.l; m.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === c)); apercu(); });
+      m.querySelectorAll('input,select').forEach(i => i.oninput = i.onchange = apercu);
+      apercu();
+      m.querySelector('#ok').onclick = async () => {
+        lire();
+        const data = { ...b, ...r, id: b.id };
+        if (await act('pilotage_bateau_enregistrer', { p_data: data }, 'Rangement enregistré')) { fermer(); C.parc = null; apres && apres(); }
+      };
     });
 }
 
