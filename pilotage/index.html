@@ -237,6 +237,17 @@ function modal(html, onMount) {
 }
 const val = (root, n) => { const e = root.querySelector(`[name="${n}"]`); return e ? (e.type === 'checkbox' ? e.checked : e.value) : undefined; };
 
+function confirmer(titre, texte, libelle = 'Supprimer') {
+  return new Promise(res => {
+    let ok = false;
+    const m = modal(`<h3>${titre}</h3><div class="small mute">${texte}</div>
+      <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="okc" style="background:var(--red);border-color:var(--red)">${libelle}</button></div>`,
+      (el, fermer) => el.querySelector('#okc').onclick = () => { ok = true; fermer(); });
+    const obs = new MutationObserver(() => { if (!document.body.contains(m.el)) { obs.disconnect(); res(ok); } });
+    obs.observe(document.body, { childList: true });
+  });
+}
+
 function csv(nom, lignes) {
   const s = lignes.map(l => l.map(v => { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
   const a = document.createElement('a');
@@ -415,7 +426,7 @@ async function editeurSignalement(g, bateauId, apres) {
     <label class="f">Note<textarea name="note" ${ro ? 'disabled' : ''} placeholder="pièce commandée, fournisseur…">${esc(g.note || '')}</textarea></label>
     <div class="calc" id="calc"></div>
     ${ro ? '<div class="mute small">Seule la commission matériel peut modifier une réparation.</div>' : ''}
-    <div class="acts"><a class="btn" href="#bateau/${g.bateau_id}" data-close>Voir le bateau</a><button class="btn" data-close>Fermer</button>
+    <div class="acts">${ro ? '' : '<button class="btn d" id="sup" style="margin-right:auto">Supprimer</button>'}<a class="btn" href="#bateau/${g.bateau_id}" data-close>Voir le bateau</a><button class="btn" data-close>Fermer</button>
       ${ro ? '' : `<button class="btn p" id="ok">Enregistrer</button>${g.statut !== 'repare' || g.bloquant ? '<button class="btn g" id="rep">Réparé · remettre en service</button>' : ''}`}</div>`,
     (m, fermer) => {
       const maj = () => {
@@ -436,6 +447,11 @@ async function editeurSignalement(g, bateauId, apres) {
       };
       const ok = m.querySelector('#ok'); if (ok) ok.onclick = () => sauver(false);
       const rep = m.querySelector('#rep'); if (rep) rep.onclick = () => sauver(true);
+      const sup = m.querySelector('#sup'); if (sup) sup.onclick = async () => {
+        fermer();
+        if (!await confirmer('Supprimer ce signalement ?', `${esc(g.bateau)} · ${esc(g.description)}<br>À utiliser pour une erreur de saisie ou un test : le signalement disparaît, ainsi que les lignes du carnet et la période d'immobilisation qu'il a créées. S'il bloquait le bateau, celui-ci est remis en service.`)) return;
+        if (await act('pilotage_signalement_supprimer', { p_id: g.id }, 'Signalement supprimé')) { C.parc = null; apres && apres(); }
+      };
     });
 }
 
@@ -812,10 +828,15 @@ async function vueSorties() {
         ${s.retour ? '' : ` <span class="badge ${retard(s) ? 'b-hs' : 'b-bl'}">${retard(s) ? 'En retard' : "Sur l'eau"}</span>`}</div></td>
       <td class="blk">${s.rameurs.map(esc).join(', ')}</td>
       <td class="${s.materiel_ok == null ? 'hm' : ''}" data-l="Matériel">${s.materiel_ok === true ? '<span class="badge b-ok">OK</span>' : s.materiel_ok === false ? `<span class="badge b-at">Problème</span><div class="small mute">${esc(s.signalement || '')}</div>` : '—'}</td>
-      <td class="acts">${!s.retour ? `<div class="acts-row"><button class="btn sm" data-clo="${s.id}">Clôturer</button></div>` : ''}</td></tr>`).join('')}
+      <td class="acts">${!s.retour || peut('admin') ? `<div class="acts-row">${!s.retour ? `<button class="btn sm" data-clo="${s.id}">Clôturer</button>` : ''}${peut('admin') ? `<button class="btn sm d" data-sdel="${s.id}">Supprimer</button>` : ''}</div>` : ''}</td></tr>`).join('')}
     </tbody></table></div>` : '<div class="empty">Aucune sortie sur la période</div>'}
   </section>`);
   brancherPeriode(vueSorties);
+  document.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => {
+    const s = L.find(x => x.id === b.dataset.sdel);
+    if (!await confirmer('Supprimer cette sortie du registre ?', `${esc(s.bateau)} · ${dateFr(s.depart)} ${heure(s.depart)} · ${s.rameurs.map(esc).join(', ')}<br>À utiliser pour une erreur de saisie ou un test : la sortie et ses éventuels signalements sont effacés définitivement.`)) return;
+    if (await act('pilotage_sortie_supprimer', { p_id: s.id }, 'Sortie supprimée')) vueSorties();
+  });
   document.querySelectorAll('[data-clo]').forEach(b => b.onclick = async () => {
     if (!confirm('Marquer cette sortie comme rentrée maintenant ?')) return;
     if (await act('pilotage_sortie_cloturer', { p_id: b.dataset.clo }, 'Sortie clôturée')) vueSorties();
