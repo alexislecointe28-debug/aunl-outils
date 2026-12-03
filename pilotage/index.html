@@ -462,7 +462,7 @@ async function vueParc() {
   const dessiner = () => {
     const q = FILTRE_PARC.q.toLowerCase();
     const base = C.parc.filter(b => {
-      if (q && !(b.nom + ' ' + b.type + ' ' + (b.repere || '') + ' ' + (b.proprietaire || '')).toLowerCase().includes(q)) return false;
+      if (q && !(b.nom + ' ' + b.type + ' ' + (b.repere || '') + ' ' + (b.proprietaire || '') + ' ' + (b.marque || '') + ' ' + (b.numero_serie || '')).toLowerCase().includes(q)) return false;
       switch (FILTRE_PARC.f) {
         case 'dispo': return b.statut === 'en_service';
         case 'immo': return b.statut === 'hs' || b.statut === 'atelier';
@@ -561,8 +561,13 @@ async function vueBateau(id) {
         <dt>Usage</dt><dd>${esc(USAGES[b.usage] || b.usage)}</dd>
         <dt>Porteur</dt><dd>${esc(b.porteur || '—')}</dd>
         <dt>Marque</dt><dd>${esc([b.marque, b.modele].filter(Boolean).join(' ') || '—')}</dd>
-        <dt>Année</dt><dd>${esc(b.annee || '—')}</dd>
-        ${b.prive ? `<dt>Propriétaire</dt><dd>${esc(b.proprietaire || '—')}</dd>` : ''}</dl></section>
+        <dt>Année (registre)</dt><dd>${esc(b.annee || '—')}${b.annee_acquisition ? ' · acquis en ' + esc(b.annee_acquisition) : ''}</dd>
+        <dt>Fabrication</dt><dd>${esc(b.date_fabrication || '—')}</dd>
+        <dt>N° de série</dt><dd>${esc(b.numero_serie || '—')}</dd>
+        <dt>Poids</dt><dd>${b.poids_kg != null ? nf(b.poids_kg, b.poids_kg % 1 ? 1 : 0) + ' kg' : '—'}</dd>
+        ${b.prive ? `<dt>Propriétaire</dt><dd>${esc(b.proprietaire || '—')}</dd>` : ''}
+        ${b.valeur_remplacement != null || b.valeur_venale != null || b.valeur_achat != null ? `<dt>Valeurs</dt><dd>${[b.valeur_achat != null && 'achat ' + eur(b.valeur_achat), b.valeur_remplacement != null && 'remplacement ' + eur(b.valeur_remplacement), b.valeur_venale != null && 'vénale ' + eur(b.valeur_venale)].filter(Boolean).join(' · ')}</dd>` : ''}
+        ${b.commentaire ? `<dt>Note</dt><dd style="font-weight:500">${esc(b.commentaire)}</dd>` : ''}</dl></section>
       <section class="card"><h2>Immobilisations</h2>
         ${b.immobilisations.length ? `<div class="timeline">${b.immobilisations.map(i => `<div class="it"><span class="dt">${dCourt(i.debut)}</span><span style="flex:1">${i.statut === 'hs' ? 'Hors service' : "À l'atelier"} · <b>${i.jours} j</b>${i.fin ? '' : ' <span class="badge b-hs">en cours</span>'}${i.motif ? `<div class="small mute">${esc(i.motif)}</div>` : ''}</span></div>`).join('')}</div>` : '<div class="empty">Aucune</div>'}
       </section>
@@ -634,7 +639,14 @@ async function editeurBateau(b, apres) {
       <label class="f">Porteur (kg)<input type="text" name="porteur" value="${esc(b.porteur || '')}" placeholder="ex. 70-85"></label>
       <label class="f">Marque<input type="text" name="marque" value="${esc(b.marque || '')}"></label>
       <label class="f">Modèle<input type="text" name="modele" value="${esc(b.modele || '')}"></label>
-      <label class="f">Année<input type="number" name="annee" value="${esc(b.annee || '')}"></label>
+      <label class="f">Année (registre)<input type="number" name="annee" value="${esc(b.annee || '')}"></label>
+      <label class="f">Date de fabrication (plaque)<input type="text" name="date_fabrication" value="${esc(b.date_fabrication || '')}" placeholder="ex. 11/2016"></label>
+      <label class="f">N° de série (plaque constructeur)<input type="text" name="numero_serie" value="${esc(b.numero_serie || '')}"></label>
+      <label class="f">Poids (kg)<input type="text" inputmode="decimal" name="poids_kg" value="${esc(b.poids_kg ?? '')}"></label>
+      <label class="f">Année d'acquisition<input type="number" name="annee_acquisition" value="${esc(b.annee_acquisition || '')}"></label>
+      <label class="f">Valeur d'achat (€)<input type="text" inputmode="decimal" name="valeur_achat" value="${esc(b.valeur_achat ?? '')}"></label>
+      <label class="f">Valeur de remplacement (€)<input type="text" inputmode="decimal" name="valeur_remplacement" value="${esc(b.valeur_remplacement ?? '')}"></label>
+      <label class="f">Valeur vénale (€)<input type="text" inputmode="decimal" name="valeur_venale" value="${esc(b.valeur_venale ?? '')}"></label>
     </div>
     <h3 style="font-size:17px;margin-top:6px">Rangement</h3>
     <div class="grid2">
@@ -645,10 +657,11 @@ async function editeurBateau(b, apres) {
     </div>
     <label class="cb"><input type="checkbox" name="prive" ${b.prive ? 'checked' : ''}> Bateau privé</label>
     <label class="f">Propriétaire (bateau privé)<input type="text" name="proprietaire" value="${esc(b.proprietaire || '')}"></label>
+    <label class="f">Note<textarea name="commentaire" placeholder="alias, ancien nom, particularités…">${esc(b.commentaire || '')}</textarea></label>
     <div class="small mute">Pour retirer un bateau du parc, passez son statut à « Inactif » : son historique est conservé.</div>
     <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
     (m, fermer) => m.querySelector('#ok').onclick = async () => {
-      const f = ['nom', 'type', 'usage', 'repere', 'porteur', 'marque', 'modele', 'annee', 'lieu', 'pelles_couple', 'pelles_pointe', 'numeros_pelles', 'prive', 'proprietaire'];
+      const f = ['nom', 'type', 'usage', 'repere', 'porteur', 'marque', 'modele', 'annee', 'date_fabrication', 'numero_serie', 'poids_kg', 'annee_acquisition', 'valeur_achat', 'valeur_remplacement', 'valeur_venale', 'commentaire', 'lieu', 'pelles_couple', 'pelles_pointe', 'numeros_pelles', 'prive', 'proprietaire'];
       const data = { id: b.id || null }; f.forEach(k => data[k] = val(m, k));
       const id = await act('pilotage_bateau_enregistrer', { p_data: data }, 'Fiche enregistrée');
       if (id) { fermer(); C.parc = null; if (apres) apres(); else if (location.hash === '#bateau/' + id) vueBateau(id); else location.hash = '#bateau/' + id; }
