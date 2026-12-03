@@ -436,7 +436,15 @@ async function editeurSignalement(g, bateauId, apres) {
 }
 
 // ───────── parc ─────────
-let FILTRE_PARC = { q: '', f: 'tous' };
+let FILTRE_PARC = { q: '', f: 'tous', t: '', tri: 'nom' };
+// Ordre naturel des types : nombre de places, couple avant pointe, sans barreur avant barré
+function cleType(t) {
+  const m = String(t || '').trim().match(/^(\d+)\s*([x\-+]*)\s*([x\-+]*)/i);
+  if (!m) return [99, String(t || '').toLowerCase()];
+  const suf = (m[2] + m[3]).toLowerCase();
+  return [Number(m[1]), (suf.includes('x') ? 'a' : 'b') + (suf.includes('+') ? '2' : '1') + suf];
+}
+const cmpType = (a, b) => { const x = cleType(a), y = cleType(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0); };
 async function vueParc() {
   cadre('parc');
   try { C.parc = await rpc('pilotage_parc'); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
@@ -445,10 +453,15 @@ async function vueParc() {
   <div class="bar"><input type="search" id="q" placeholder="Chercher un bateau…" value="${esc(FILTRE_PARC.q)}" style="max-width:320px">
     <div class="chips grow">${F.map(([k, l]) => `<button class="chip ${FILTRE_PARC.f === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
     ${peut('commission') ? '<button class="btn p" id="nb">+ Ajouter un bateau</button>' : ''}</div>
+  <div class="bar"><div class="chips grow" id="types"></div>
+    <label class="small mute" style="display:flex;align-items:center;gap:8px;white-space:nowrap">Trier par
+      <select id="tri" style="width:auto;height:38px">${[['nom', 'Nom'], ['type', 'Type'], ['sorties', 'Sorties saison'], ['derniere', 'Dernière sortie'], ['statut', 'Statut']].map(([k, l]) => `<option value="${k}" ${FILTRE_PARC.tri === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
   <section class="card"><div id="liste"></div></section>`);
+  const tousTypes = [...new Set(C.parc.map(b => b.type).filter(Boolean))].sort(cmpType);
+  if (FILTRE_PARC.t && !tousTypes.includes(FILTRE_PARC.t)) FILTRE_PARC.t = '';
   const dessiner = () => {
     const q = FILTRE_PARC.q.toLowerCase();
-    const l = C.parc.filter(b => {
+    const base = C.parc.filter(b => {
       if (q && !(b.nom + ' ' + b.type + ' ' + (b.repere || '') + ' ' + (b.proprietaire || '')).toLowerCase().includes(q)) return false;
       switch (FILTRE_PARC.f) {
         case 'dispo': return b.statut === 'en_service';
@@ -459,6 +472,20 @@ async function vueParc() {
         case 'inactif': return b.statut === 'inactif' || b.statut === 'prete';
         case 'sans': return !b.lieu && b.statut !== 'inactif';
         default: return true;
+      }
+    });
+    const nbT = {}; base.forEach(b => nbT[b.type] = (nbT[b.type] || 0) + 1);
+    $('#types').innerHTML = `<button class="chip ${FILTRE_PARC.t ? '' : 'on'}" data-t="">Tous types</button>`
+      + tousTypes.map(t => `<button class="chip ${FILTRE_PARC.t === t ? 'on' : ''}" data-t="${esc(t)}" ${nbT[t] ? '' : 'style="opacity:.45"'}>${esc(t)} <span class="small" style="opacity:.7">${nbT[t] || 0}</span></button>`).join('');
+    document.querySelectorAll('[data-t]').forEach(c => c.onclick = () => { FILTRE_PARC.t = c.dataset.t; dessiner(); });
+    const ST = { en_service: 0, atelier: 1, hs: 2, prete: 3, inactif: 4 };
+    const l = base.filter(b => !FILTRE_PARC.t || b.type === FILTRE_PARC.t).sort((a, b) => {
+      switch (FILTRE_PARC.tri) {
+        case 'type': return cmpType(a.type, b.type) || a.nom.localeCompare(b.nom, 'fr');
+        case 'sorties': return (b.sorties_saison || 0) - (a.sorties_saison || 0) || a.nom.localeCompare(b.nom, 'fr');
+        case 'derniere': return String(b.derniere_sortie || '').localeCompare(String(a.derniere_sortie || '')) || a.nom.localeCompare(b.nom, 'fr');
+        case 'statut': return (ST[b.statut] ?? 9) - (ST[a.statut] ?? 9) || a.nom.localeCompare(b.nom, 'fr');
+        default: return a.nom.localeCompare(b.nom, 'fr');
       }
     });
     const com = peut('commission');
@@ -486,6 +513,7 @@ async function vueParc() {
   dessiner();
   $('#q').oninput = e => { FILTRE_PARC.q = e.target.value; dessiner(); };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRE_PARC.f = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); dessiner(); });
+  $('#tri').onchange = e => { FILTRE_PARC.tri = e.target.value; dessiner(); };
   const nb = $('#nb'); if (nb) nb.onclick = () => editeurBateau(null);
 }
 
