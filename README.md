@@ -25,3 +25,13 @@ Ouvrir une fois le lien d'installation `…/aunl-outils/#cle=<clé de la tablett
 ## Passation
 
 Le dépôt, la base Supabase et l'hébergement peuvent être transférés à un compte du club : voir la note de passation dans le projet AUNL.
+
+## Site de pilotage (commission matériel)
+
+Adresse : https://aunl-outils.vercel.app/pilotage/
+
+- Connexion par prénom + code personnel (comptes gérés dans Réglages › Accès au site, rôle admin).
+- Rôles : **encadrant** (consulter, signaler, statut HS/atelier, rameurs) < **commission** (fiches bateaux, réparations et coûts, racks, taux horaire) < **admin** (réglages tablette, alertes, accès).
+- Onglets : tableau de bord (coûts, immobilisations, délai de réparation, export CSV / impression), parc, fiche bateau (rangement, réparations, carnet, immobilisations), réparations, rameurs, registre des sorties (export CSV), réglages.
+- Base : `sql/05_pilotage.sql` (tables `acces`, `sessions_pilotage`, `immobilisations`, fonctions `pilotage_*`). Les périodes d'immobilisation sont ouvertes et fermées automatiquement à chaque changement de statut d'un bateau (déclencheur `bateau_statut`).
+- Premier compte admin : voir la dernière ligne commentée de `05_pilotage.sql`.

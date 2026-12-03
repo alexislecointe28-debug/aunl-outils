@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Suivi matériel · AUNL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--navy:#12284C;--bg:#F3F4F6;--line:#D1D5DB;--line2:#E5E7EB;--txt:#111827;--mute:#4B5563;--red:#DC2626;--redbg:#FEE2E2;--redtx:#7F1D1D;--org:#C2410C;--orgbg:#FFF4E5;--orgtx:#9A3412;--grn:#15803D;--grnbg:#E6F4EA;--grntx:#14532D;--blubg:#E0E7FF;--blutx:#1E3A8A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--txt);font-size:16px}
+a{color:var(--navy)}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer}
+header{background:var(--navy);color:#fff;padding:16px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header .t{font-size:22px;font-weight:700}
+header .s{font-size:14px;color:#D1D5DB}
+header .u{display:flex;align-items:center;gap:12px;font-size:15px}
+.hbtn{height:40px;padding:0 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700}
+nav{background:#fff;border-bottom:2px solid var(--line);padding:0 28px;display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;z-index:5}
+nav a{padding:13px 14px;font-size:16px;font-weight:600;color:#374151;text-decoration:none;border-bottom:4px solid transparent}
+nav a.on{color:var(--navy);font-weight:700;border-bottom-color:var(--navy)}
+main{max-width:1400px;margin:0 auto;padding:24px 28px 60px;display:flex;flex-direction:column;gap:22px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{margin:0 0 12px;font-size:20px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
+.kpi{display:flex;flex-direction:column;gap:6px}
+.kpi .l{font-size:15px;font-weight:600;color:var(--mute)}
+.kpi .v{font-size:32px;font-weight:800}
+.kpi .d{font-size:14px;color:var(--mute)}
+.kpi.alert{background:var(--redbg);border-color:var(--red)}
+.kpi.alert .l,.kpi.alert .v,.kpi.alert .d{color:var(--redtx)}
+.cols{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.cols>.wide{flex:999 1 640px;min-width:0}
+.cols>.side{flex:1 1 320px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mute);font-size:13px;font-weight:600;padding:9px 8px;border-bottom:2px solid var(--line2);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#F9FAFB}
+.r{text-align:right}
+.b{font-weight:700}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--grnbg);color:var(--grntx)}
+.b-hs{background:var(--redbg);color:var(--redtx)}
+.b-at{background:var(--orgbg);color:var(--orgtx)}
+.b-gr{background:#E5E7EB;color:#374151}
+.b-bl{background:var(--blubg);color:var(--blutx)}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.p{background:var(--navy);color:#fff}
+.btn.g{background:var(--grn);border-color:var(--grn);color:#fff}
+.btn.d{border-color:var(--red);color:var(--red)}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .grow{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:#374151}
+.chip.on{border-color:var(--navy);background:var(--navy);color:#fff}
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=password],input[type=tel],select,textarea{height:46px;border-radius:10px;border:2px solid var(--line);padding:0 12px;background:#fff;width:100%;color:var(--txt)}
+textarea{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#374151}
+label.cb{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+label.cb input{width:22px;height:22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.calc{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:15px}
+.calc b{display:block;font-size:17px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.info dt{color:var(--mute);font-size:14px;font-weight:600}
+.info dd{margin:0;font-weight:600}
+.topb{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;cursor:pointer}
+.topb .row{display:flex;justify-content:space-between;gap:8px}
+.track{height:10px;border-radius:999px;background:var(--line2)}
+.track>div{height:10px;border-radius:999px;background:var(--org)}
+.empty{color:var(--mute);padding:18px 4px;text-align:center}
+.warn{background:var(--orgbg);color:var(--orgtx);border:2px solid #FDBA74;border-radius:12px;padding:12px 16px;font-weight:600}
+.err{background:var(--redbg);color:var(--redtx);border-radius:10px;padding:10px 14px;font-weight:600}
+.timeline{display:flex;flex-direction:column}
+.timeline .it{padding:10px 0;border-bottom:1px solid var(--line2);display:flex;gap:12px}
+.timeline .it .dt{min-width:92px;color:var(--mute);font-size:14px}
+.modal-bg{position:fixed;inset:0;background:rgba(17,24,39,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
+.modal{background:#fff;border-radius:16px;padding:22px 24px;width:100%;max-width:680px;display:flex;flex-direction:column;gap:14px}
+.modal h3{margin:0;font-size:21px}
+.modal .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:4px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;display:none;z-index:60;max-width:90vw}
+#toast.e{background:var(--red)}
+.login{max-width:420px;margin:80px auto;display:flex;flex-direction:column;gap:14px}
+.login h1{margin:0;font-size:24px}
+.load{padding:40px;text-align:center;color:var(--mute)}
+.only-print{display:none}
+@media (max-width:640px){header,nav,main{padding-left:14px;padding-right:14px}.kpi .v{font-size:26px}}
+@media print{nav,header .u,.noprint,.btn,.chips{display:none!important}body{background:#fff}main{padding:0}.card{border:1px solid #999;break-inside:avoid}.only-print{display:block}}
+</style>
+</head>
+<body>
+<div id="app"><div class="load">Chargement…</div></div>
+<div id="toast"></div>
+<script>
+const SUPA_URL = 'https://oxztmqkucrioplkoxpml.supabase.co';
+const SUPA_KEY = 'sb_publishable_HCWb1x67m0hIt4ETptho5Q_HqZ7bzAn';
+const TABLETTE_URL = 'https://aunl-outils.vercel.app/';
+const LS = 'aunl_pilotage';
+
+let S = { jeton: null, nom: null, role: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+const C = {}; // cache
+const RANG = { encadrant: 1, commission: 2, admin: 3 };
+const peut = r => (RANG[S.role] || 0) >= RANG[r];
+
+// ───────── utilitaires ─────────
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n, d = 0) => (n == null || n === '' ? '—' : Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const eur = n => n == null ? '—' : (Number(n) % 1 ? nf(n, 2) : nf(n)) + ' €';
+const dateFr = (d, o = { day: 'numeric', month: 'short', year: 'numeric' }) => d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', ...o }) : '—';
+const dCourt = d => dateFr(d, { day: 'numeric', month: 'short' });
+const heure = d => d ? new Date(d).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : '—';
+const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const auj = () => iso(new Date());
+const num = v => { if (v == null || String(v).trim() === '') return null; const n = Number(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = err ? 'e' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 5000 : 2500);
+}
+
+async function rpc(fn, args = {}) {
+  const r = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: { apikey: SUPA_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify(fn === 'pilotage_connexion' ? args : { p_jeton: S.jeton, ...args })
+  });
+  const txt = await r.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+  if (!r.ok) {
+    const m = (data && data.message) || 'Erreur ' + r.status;
+    if (/Session expirée/.test(m)) { deconnecter(true); }
+    throw new Error(m);
+  }
+  return data;
+}
+async function act(fn, args, ok) {
+  try { const r = await rpc(fn, args); if (ok) toast(ok); return r ?? true; }
+  catch (e) { toast(e.message, true); return false; }
+}
+
+const STATUTS = { en_service: ['En service', 'b-ok'], atelier: ["À l'atelier", 'b-at'], hs: ['Hors service', 'b-hs'], inactif: ['Inactif', 'b-gr'], prete: ['Prêté', 'b-bl'] };
+const badgeBateau = b => {
+  if (b.sur_l_eau && b.statut === 'en_service') return '<span class="badge b-bl">Sur l\'eau</span>';
+  const [l, c] = STATUTS[b.statut] || [b.statut, 'b-gr'];
+  return `<span class="badge ${c}">${l}</span>` + (b.bloque && b.statut === 'en_service' ? ' <span class="badge b-hs">Bloqué</span>' : '');
+};
+const SIG = { ouvert: ['À réparer', 'b-at'], en_cours: ['En cours', 'b-bl'], repare: ['Réparé', 'b-ok'], annule: ['Annulé', 'b-gr'] };
+const badgeSig = g => {
+  if (g.bloquant && (g.statut === 'ouvert' || g.statut === 'en_cours')) return '<span class="badge b-hs">Bloqué</span>' + (g.statut === 'en_cours' ? ' <span class="badge b-bl">En cours</span>' : '');
+  const [l, c] = SIG[g.statut] || [g.statut, 'b-gr']; return `<span class="badge ${c}">${l}</span>`;
+};
+const USAGES = { L: 'Loisir', C: 'Compétition', 'L/C': 'Loisir et compétition', P: 'Privé' };
+
+function modal(html, onMount) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  bg.addEventListener('mousedown', e => { if (e.target === bg) fermer(); });
+  document.body.appendChild(bg);
+  const esc_ = e => { if (e.key === 'Escape') fermer(); };
+  document.addEventListener('keydown', esc_);
+  function fermer() { bg.remove(); document.removeEventListener('keydown', esc_); }
+  bg.querySelectorAll('[data-close]').forEach(b => b.onclick = fermer);
+  const f = bg.querySelector('input,select,textarea'); if (f) setTimeout(() => f.focus(), 30);
+  if (onMount) onMount(bg, fermer);
+  return { el: bg, fermer };
+}
+const val = (root, n) => { const e = root.querySelector(`[name="${n}"]`); return e ? (e.type === 'checkbox' ? e.checked : e.value) : undefined; };
+
+function csv(nom, lignes) {
+  const s = lignes.map(l => l.map(v => { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv;charset=utf-8' }));
+  a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// Périodes
+function saison() { const n = new Date(); const y = n.getMonth() >= 8 ? n.getFullYear() : n.getFullYear() - 1; return [y + '-09-01', (y + 1) + '-08-31', 'Saison ' + y + '-' + String(y + 1).slice(2)]; }
+function ceMois() { const n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth(), 1)), iso(new Date(n.getFullYear(), n.getMonth() + 1, 0)), n.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })]; }
+let PER = { mode: 'saison', debut: saison()[0], fin: saison()[1] };
+function setPer(mode) {
+  if (mode === 'saison') { const [d, f] = saison(); PER = { mode, debut: d, fin: f }; }
+  else if (mode === 'mois') { const [d, f] = ceMois(); PER = { mode, debut: d, fin: f }; }
+  else PER.mode = 'perso';
+}
+const perLib = () => PER.mode === 'saison' ? saison()[2] : PER.mode === 'mois' ? ceMois()[2] : 'du ' + dateFr(PER.debut) + ' au ' + dateFr(PER.fin);
+function barrePeriode() {
+  return `<div class="bar noprint">
+    <div class="chips">
+      <button class="chip ${PER.mode === 'mois' ? 'on' : ''}" data-per="mois">Ce mois</button>
+      <button class="chip ${PER.mode === 'saison' ? 'on' : ''}" data-per="saison">Saison</button>
+      <button class="chip ${PER.mode === 'perso' ? 'on' : ''}" data-per="perso">Dates…</button>
+    </div>
+    <span class="perso" style="display:${PER.mode === 'perso' ? 'flex' : 'none'};gap:8px;align-items:center">
+      <input type="date" id="pd" value="${PER.debut}" style="width:auto"> → <input type="date" id="pf" value="${PER.fin}" style="width:auto">
+    </span></div>`;
+}
+function brancherPeriode(rafraichir) {
+  document.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { setPer(b.dataset.per); rafraichir(); });
+  const pd = $('#pd'), pf = $('#pf');
+  if (pd) [pd, pf].forEach(i => i.onchange = () => { if (pd.value && pf.value) { PER = { mode: 'perso', debut: pd.value, fin: pf.value }; rafraichir(); } });
+}
+
+// ───────── connexion ─────────
+function ecranConnexion(msg) {
+  $('#app').innerHTML = `
+  <header><div><div class="t">Suivi matériel · AUNL</div><div class="s">Commission matériel et encadrement</div></div></header>
+  <form class="card login" id="lf">
+    <h1>Connexion</h1>
+    <div class="mute">Accès réservé à la commission matériel et aux encadrants.</div>
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+    <label class="f">Prénom <input type="text" name="nom" autocomplete="username" required></label>
+    <label class="f">Code personnel <input type="password" name="code" autocomplete="current-password" required></label>
+    <button class="btn p" style="height:50px;justify-content:center">Se connecter</button>
+  </form>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button'); btn.disabled = true;
+    try {
+      const r = await rpc('pilotage_connexion', { p_nom: val(e.target, 'nom'), p_code: val(e.target, 'code') });
+      if (r.erreur) { ecranConnexion(r.erreur); return; }
+      S = { jeton: r.jeton, nom: r.nom, role: r.role }; localStorage.setItem(LS, JSON.stringify(S));
+      if (!location.hash || location.hash === '#') location.hash = '#tableau'; route();
+    } catch (err) { ecranConnexion(err.message); }
+  };
+}
+async function deconnecter(expire) {
+  if (!expire && S.jeton) { try { await rpc('pilotage_deconnexion'); } catch (e) {} }
+  S = { jeton: null }; localStorage.removeItem(LS); ecranConnexion(expire ? 'Session expirée : reconnectez-vous.' : null);
+}
+
+// ───────── squelette ─────────
+const ONGLETS = [['tableau', 'Tableau de bord'], ['parc', 'Parc des bateaux'], ['reparations', 'Réparations'], ['rameurs', 'Rameurs'], ['sorties', 'Sorties'], ['reglages', 'Réglages']];
+const ROLES = { admin: 'Admin', commission: 'Commission matériel', encadrant: 'Encadrant' };
+function cadre(onglet, contenu) {
+  $('#app').innerHTML = `
+  <header>
+    <div><div class="t">Suivi matériel · AUNL</div><div class="s">Commission matériel · cahier de sortie</div></div>
+    <div class="u"><span>${esc(S.nom)} · ${ROLES[S.role] || ''}</span><button class="hbtn" id="logout">Déconnexion</button></div>
+  </header>
+  <nav>${ONGLETS.map(([k, l]) => `<a href="#${k}" class="${k === onglet ? 'on' : ''}">${l}</a>`).join('')}</nav>
+  <main id="main">${contenu || '<div class="load">Chargement…</div>'}</main>`;
+  $('#logout').onclick = () => deconnecter();
+}
+const setMain = h => { $('#main').innerHTML = h; };
+
+// ───────── tableau de bord ─────────
+async function vueTableau() {
+  cadre('tableau');
+  let d;
+  try { d = await rpc('pilotage_tableau', { p_debut: PER.debut, p_fin: PER.fin }); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  C.tableau = d;
+  const total = Number(d.pieces) + Number(d.main_oeuvre) + Number(d.entretien);
+  const maxTop = Math.max(1, ...d.top.map(t => Number(t.cout)));
+  setMain(`
+  <div class="bar"><div class="grow">${barrePeriode()}</div>
+    <button class="btn noprint" id="exp">Exporter (CSV)</button><button class="btn noprint" onclick="window.print()">Imprimer le bilan</button></div>
+  <div class="only-print"><h1 style="margin:0">Bilan matériel AUNL · ${esc(perLib())}</h1><div>Édité le ${dateFr(new Date())}</div></div>
+  ${!Number(d.taux) ? `<div class="warn noprint">Taux horaire de main-d'œuvre non défini : le temps de réparation n'est pas encore converti en euros. ${peut('commission') ? '<a href="#reglages">Le fixer dans Réglages</a>' : ''}</div>` : ''}
+  <div class="kpis">
+    <div class="card kpi"><span class="l">Coût des réparations · ${esc(perLib())}</span><span class="v">${eur(total)}</span>
+      <span class="d">${eur(d.pieces)} de pièces + ${eur(d.main_oeuvre)} de main-d'œuvre (${nf(d.heures, 1)} h)${Number(d.entretien) ? ' + ' + eur(d.entretien) + ' d\'entretien' : ''}</span></div>
+    <div class="card kpi"><span class="l">Jours d'immobilisation cumulés</span><span class="v">${nf(d.immo_j)} j</span><span class="d">sur ${nf(d.immo_bateaux)} bateau${d.immo_bateaux > 1 ? 'x' : ''}</span></div>
+    <div class="card kpi"><span class="l">Délai moyen de réparation</span><span class="v">${d.delai_moyen_j == null ? '—' : nf(d.delai_moyen_j) + ' j'}</span><span class="d">${nf(d.nb_reparations)} réparation${d.nb_reparations > 1 ? 's' : ''} clôturée${d.nb_reparations > 1 ? 's' : ''} · ${nf(d.sorties)} sorties</span></div>
+    <div class="card kpi ${d.immobilises.length ? 'alert' : ''}"><span class="l">Immobilisés aujourd'hui</span><span class="v">${d.immobilises.length}</span>
+      <span class="d">${d.immobilises.length ? d.immobilises.map(b => `<a href="#bateau/${b.id}" style="color:inherit">${esc(b.nom)}</a>`).join(' · ') : 'Tout le parc est disponible'}${d.ouverts ? ' · ' + d.ouverts + ' signalement' + (d.ouverts > 1 ? 's' : '') + ' ouvert' + (d.ouverts > 1 ? 's' : '') : ''}</span></div>
+  </div>
+  <div class="cols">
+    <section class="card wide"><div class="bar" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Réparations</h2>
+      ${peut('encadrant') ? '<button class="btn sm noprint" id="nsig">+ Signaler un problème</button>' : ''}</div>
+      ${tableReparations(d.reparations)}</section>
+    <aside class="side">
+      <section class="card"><h2>Bateaux qui coûtent le plus</h2>
+        ${d.top.length ? d.top.map(t => `<div class="topb" data-b="${t.id}"><div class="row"><span class="b">${esc(t.nom)}</span><span>${eur(t.cout)} · ${nf(t.immo_j)} j</span></div>
+          <div class="track"><div style="width:${Math.max(2, Math.round(Number(t.cout) / maxTop * 100))}%"></div></div></div>`).join('') : '<div class="empty">Aucune dépense sur la période</div>'}
+      </section>
+      ${peut('commission') ? `<section class="card noprint"><h2>Taux horaire</h2>
+        <label class="f">Main-d'œuvre (€/h)<input type="text" inputmode="decimal" id="taux" value="${d.taux ? esc(d.taux) : ''}" placeholder="à fixer avec le bureau"></label>
+        <div class="small mute" style="margin-top:6px">Sert à convertir le temps de réparation en euros.</div></section>` : ''}
+    </aside>
+  </div>`);
+  brancherPeriode(vueTableau);
+  brancherReparations(vueTableau);
+  document.querySelectorAll('.topb').forEach(e => e.onclick = () => location.hash = '#bateau/' + e.dataset.b);
+  const nb = $('#nsig'); if (nb) nb.onclick = () => editeurSignalement(null, null, vueTableau);
+  const tx = $('#taux'); if (tx) tx.onchange = async () => {
+    const n = num(tx.value); if (tx.value.trim() && n == null) return toast('Nombre attendu', true);
+    if (await act('pilotage_reglage_enregistrer', { p_cle: 'taux_horaire_main_oeuvre', p_valeur: n }, 'Taux horaire enregistré')) vueTableau();
+  };
+  $('#exp').onclick = () => csv('bilan-reparations-' + PER.debut + '-' + PER.fin + '.csv', [
+    ['Signalé le', 'Bateau', 'Problème', 'Statut', 'Bloquant', 'Immobilisé (j)', 'Pièces (€)', 'Temps (h)', 'Coût total (€)', 'Réparé le', 'Intervenant'],
+    ...d.reparations.map(g => [dateFr(g.cree_le), g.bateau, g.description, (SIG[g.statut] || [g.statut])[0], g.bloquant ? 'oui' : 'non', g.immo_j ?? '', g.cout_pieces ?? '', g.temps_h ?? '', g.cout ?? '', g.repare_le ? dateFr(g.repare_le) : '', g.intervenant || ''])
+  ]);
+}
+
+function tableReparations(list, sansBateau) {
+  if (!list.length) return '<div class="empty">Aucun signalement</div>';
+  return `<div class="scroll"><table style="min-width:${sansBateau ? 640 : 780}px"><thead><tr>
+    <th>Signalé le</th>${sansBateau ? '' : '<th>Bateau</th>'}<th>Problème</th><th>Statut</th><th class="r">Immobilisé</th><th class="r">Pièces</th><th class="r">Temps</th><th class="r">Coût total</th></tr></thead><tbody>
+    ${list.map(g => `<tr class="click" data-sig="${g.id}">
+      <td>${dCourt(g.cree_le)}</td>${sansBateau ? '' : `<td class="b">${esc(g.bateau)}</td>`}
+      <td>${esc(g.description)}${g.cree_par ? `<div class="small mute">par ${esc(g.cree_par)}</div>` : g.depuis_sortie ? '<div class="small mute">au retour de sortie</div>' : '<div class="small mute">depuis la tablette</div>'}</td>
+      <td>${badgeSig(g)}</td><td class="r">${g.immo_j == null ? '—' : g.immo_j + ' j'}</td>
+      <td class="r">${eur(g.cout_pieces)}</td><td class="r">${g.temps_h == null ? '—' : nf(g.temps_h, 1) + ' h'}</td><td class="r b">${eur(g.cout)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+let SIGS_COURANTS = [];
+function brancherReparations(apres, list) {
+  document.querySelectorAll('[data-sig]').forEach(tr => tr.onclick = () => {
+    const pool = [...(list || []), ...(C.tableau ? C.tableau.reparations : []), ...SIGS_COURANTS, ...(C.bateau ? C.bateau.signalements : [])];
+    const g = pool.find(x => x.id === tr.dataset.sig); if (g) editeurSignalement(g, null, apres);
+  });
+}
+
+// ───────── éditeur de signalement / réparation ─────────
+async function editeurSignalement(g, bateauId, apres) {
+  const taux = C.tableau ? Number(C.tableau.taux) : (C.reglages ? Number(C.reglages.taux) : 0);
+  if (!g) {
+    if (!C.parc) { try { C.parc = await rpc('pilotage_parc'); } catch (e) { return toast(e.message, true); } }
+    const opts = C.parc.filter(b => b.statut !== 'inactif').map(b => `<option value="${b.id}" ${b.id === bateauId ? 'selected' : ''}>${esc(b.nom)} (${esc(b.type)})</option>`).join('');
+    modal(`<h3>Signaler un problème</h3>
+      <label class="f">Bateau<select name="bateau_id">${bateauId ? '' : '<option value="">Choisir…</option>'}${opts}</select></label>
+      <label class="f">Problème<textarea name="description" placeholder="ex. écrou manquant portant bâbord"></textarea></label>
+      <label class="cb"><input type="checkbox" name="bloquant"> Bloquer le bateau (hors service, plus de sortie possible)</label>
+      <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+      (m, fermer) => m.querySelector('#ok').onclick = async () => {
+        if (!val(m, 'bateau_id')) return toast('Choisissez un bateau', true);
+        const r = await act('pilotage_signalement_enregistrer', { p_data: { bateau_id: val(m, 'bateau_id'), description: val(m, 'description'), bloquant: val(m, 'bloquant') } }, 'Signalement enregistré');
+        if (r) { fermer(); C.parc = null; apres && apres(); }
+      });
+    return;
+  }
+  const ro = !peut('commission');
+  modal(`<h3>${esc(g.bateau)} · ${badgeSig(g)}</h3>
+    <div class="mute small">Signalé le ${dateFr(g.cree_le)} à ${heure(g.cree_le)}${g.cree_par ? ' par ' + esc(g.cree_par) : g.depuis_sortie ? ' au retour de sortie' : ' depuis la tablette'}</div>
+    <label class="f">Problème<textarea name="description" ${ro ? 'disabled' : ''}>${esc(g.description)}</textarea></label>
+    <div class="grid2">
+      <label class="f">Statut<select name="statut" ${ro ? 'disabled' : ''}>${Object.entries(SIG).map(([k, [l]]) => `<option value="${k}" ${k === g.statut ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f">Réparé le<input type="date" name="repare_le" value="${g.repare_le ? iso(g.repare_le) : ''}" ${ro ? 'disabled' : ''}></label>
+      <label class="f">Pièces (€)<input type="text" inputmode="decimal" name="cout_pieces" value="${g.cout_pieces ?? ''}" ${ro ? 'disabled' : ''}></label>
+      <label class="f">Temps de réparation (h)<input type="text" inputmode="decimal" name="temps_h" value="${g.temps_h ?? ''}" ${ro ? 'disabled' : ''}></label>
+      <label class="f">Intervenant<input type="text" name="intervenant" value="${esc(g.intervenant || '')}" placeholder="ex. Erik" ${ro ? 'disabled' : ''}></label>
+    </div>
+    <label class="cb"><input type="checkbox" name="bloquant" ${g.bloquant ? 'checked' : ''} ${ro ? 'disabled' : ''}> Bloquant (le bateau ne peut pas sortir)</label>
+    <label class="f">Note<textarea name="note" ${ro ? 'disabled' : ''} placeholder="pièce commandée, fournisseur…">${esc(g.note || '')}</textarea></label>
+    <div class="calc" id="calc"></div>
+    ${ro ? '<div class="mute small">Seule la commission matériel peut modifier une réparation.</div>' : ''}
+    <div class="acts"><a class="btn" href="#bateau/${g.bateau_id}" data-close>Voir le bateau</a><button class="btn" data-close>Fermer</button>
+      ${ro ? '' : `<button class="btn p" id="ok">Enregistrer</button>${g.statut !== 'repare' || g.bloquant ? '<button class="btn g" id="rep">Réparé · remettre en service</button>' : ''}`}</div>`,
+    (m, fermer) => {
+      const maj = () => {
+        const p = num(val(m, 'cout_pieces')), h = num(val(m, 'temps_h'));
+        const t = (p || 0) + (h || 0) * taux;
+        const immo = g.bloquant ? Math.round(((g.repare_le ? new Date(g.repare_le) : new Date()) - new Date(g.cree_le)) / 864e5) : null;
+        m.querySelector('#calc').innerHTML = `<b>Coût total calculé : ${p == null && h == null ? '—' : eur(Math.round(t * 100) / 100)}</b>
+          ${eur(p || 0)} + ${nf(h || 0, 1)} h × ${taux ? eur(taux) + '/h' : '<span style="color:var(--orgtx)">taux non défini</span>'}${immo != null ? ' · immobilisation : ' + immo + ' j' : ''}`;
+      };
+      m.querySelectorAll('input').forEach(i => i.oninput = maj); maj();
+      const sauver = async remettre => {
+        const data = { id: g.id, description: val(m, 'description'), statut: remettre ? 'repare' : val(m, 'statut'), bloquant: val(m, 'bloquant'),
+          cout_pieces: val(m, 'cout_pieces'), temps_h: val(m, 'temps_h'), intervenant: val(m, 'intervenant'), note: val(m, 'note'),
+          repare_le: val(m, 'repare_le') || (remettre ? auj() : ''), remettre_en_service: !!remettre };
+        if ((data.cout_pieces && num(data.cout_pieces) == null) || (data.temps_h && num(data.temps_h) == null)) return toast('Montant ou temps invalide', true);
+        const r = await act('pilotage_signalement_enregistrer', { p_data: data }, remettre ? 'Réparation clôturée, bateau remis en service' : 'Enregistré');
+        if (r) { fermer(); C.parc = null; apres && apres(); }
+      };
+      const ok = m.querySelector('#ok'); if (ok) ok.onclick = () => sauver(false);
+      const rep = m.querySelector('#rep'); if (rep) rep.onclick = () => sauver(true);
+    });
+}
+
+// ───────── parc ─────────
+let FILTRE_PARC = { q: '', f: 'tous' };
+async function vueParc() {
+  cadre('parc');
+  try { C.parc = await rpc('pilotage_parc'); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  const F = [['tous', 'Tous'], ['dispo', 'En service'], ['immo', 'HS / atelier'], ['eau', "Sur l'eau"], ['sig', 'Signalements ouverts'], ['prive', 'Privés'], ['inactif', 'Inactifs / prêtés'], ['sans', 'Sans rangement']];
+  setMain(`
+  <div class="bar"><input type="search" id="q" placeholder="Chercher un bateau…" value="${esc(FILTRE_PARC.q)}" style="max-width:320px">
+    <div class="chips grow">${F.map(([k, l]) => `<button class="chip ${FILTRE_PARC.f === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+    ${peut('commission') ? '<button class="btn p" id="nb">+ Ajouter un bateau</button>' : ''}</div>
+  <section class="card"><div id="liste"></div></section>`);
+  const dessiner = () => {
+    const q = FILTRE_PARC.q.toLowerCase();
+    const l = C.parc.filter(b => {
+      if (q && !(b.nom + ' ' + b.type + ' ' + (b.repere || '') + ' ' + (b.proprietaire || '')).toLowerCase().includes(q)) return false;
+      switch (FILTRE_PARC.f) {
+        case 'dispo': return b.statut === 'en_service';
+        case 'immo': return b.statut === 'hs' || b.statut === 'atelier';
+        case 'eau': return b.sur_l_eau;
+        case 'sig': return b.ouverts > 0;
+        case 'prive': return b.prive;
+        case 'inactif': return b.statut === 'inactif' || b.statut === 'prete';
+        case 'sans': return !b.lieu && b.statut !== 'inactif';
+        default: return true;
+      }
+    });
+    $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:6px">${l.length} bateau${l.length > 1 ? 'x' : ''}</div>` + (l.length ? `<div class="scroll"><table style="min-width:820px"><thead><tr>
+      <th>Bateau</th><th>Type</th><th>Repère</th><th>Usage</th><th>Statut</th><th>Rangement</th><th class="r">Signalements</th><th class="r">Sorties saison</th><th>Dernière sortie</th></tr></thead><tbody>
+      ${l.map(b => `<tr class="click" data-b="${b.id}"><td class="b">${esc(b.nom)}${b.prive ? ' <span class="badge b-gr">Privé</span>' : ''}</td><td>${esc(b.type)}</td><td>${esc(b.repere || '—')}</td>
+        <td>${esc(b.usage)}</td><td>${badgeBateau(b)}${b.motif ? `<div class="small mute">${esc(b.motif)}</div>` : ''}</td>
+        <td>${b.lieu ? esc(b.lieu) : '<span class="mute">—</span>'}${b.pelles_couple || b.pelles_pointe ? `<div class="small mute">pelles ${[b.pelles_couple && 'couple ' + b.pelles_couple, b.pelles_pointe && 'pointe ' + b.pelles_pointe].filter(Boolean).map(esc).join(', ')}</div>` : ''}</td>
+        <td class="r">${b.ouverts ? `<span class="badge b-at">${b.ouverts}</span>` : '—'}</td><td class="r">${b.sorties_saison || '—'}</td><td>${b.derniere_sortie ? dCourt(b.derniere_sortie) : '—'}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">Aucun bateau</div>');
+    document.querySelectorAll('[data-b]').forEach(t => t.onclick = () => location.hash = '#bateau/' + t.dataset.b);
+  };
+  dessiner();
+  $('#q').oninput = e => { FILTRE_PARC.q = e.target.value; dessiner(); };
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRE_PARC.f = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); dessiner(); });
+  const nb = $('#nb'); if (nb) nb.onclick = () => editeurBateau(null);
+}
+
+async function racks() {
+  if (!C.reglages) C.reglages = await rpc('pilotage_reglages');
+  return C.reglages.racks;
+}
+const rackLib = (code, rs) => { if (!code) return '—'; const r = (rs || []).find(x => x.code === code); return r ? `${esc(code)} · ${esc(r.description)}` : esc(code); };
+
+async function vueBateau(id) {
+  cadre('parc');
+  let b, rs;
+  try { [b, rs] = await Promise.all([rpc('pilotage_bateau', { p_id: id }), racks()]); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  C.bateau = b;
+  const ouverts = b.signalements.filter(g => g.statut === 'ouvert' || g.statut === 'en_cours').length;
+  setMain(`
+  <div><a href="#parc" class="small">← Parc des bateaux</a></div>
+  <div class="bar"><h1 class="grow" style="margin:0;font-size:28px">${esc(b.nom)} <span style="font-size:18px;font-weight:600" class="mute">${esc(b.type)}</span> ${badgeBateau(b)}</h1>
+    ${peut('commission') ? '<button class="btn" id="mod">Modifier la fiche</button>' : ''}
+    <button class="btn" id="stat">Changer le statut</button>
+    <button class="btn p" id="sig">+ Signaler un problème</button></div>
+  ${b.statut_motif && b.statut !== 'en_service' ? `<div class="warn">${(STATUTS[b.statut] || [b.statut])[0]} depuis le ${dateFr(b.statut_depuis)} : ${esc(b.statut_motif)}</div>` : ''}
+  <div class="kpis">
+    <div class="card kpi"><span class="l">Sorties cette saison</span><span class="v">${nf(b.sorties_saison)}</span><span class="d">${nf(b.heures_saison)} h sur l'eau · dernière : ${b.derniere_sortie ? dateFr(b.derniere_sortie) : '—'}</span></div>
+    <div class="card kpi"><span class="l">Coût des réparations (total)</span><span class="v">${eur(b.cout_total)}</span><span class="d">pièces + main-d'œuvre + entretien</span></div>
+    <div class="card kpi"><span class="l">Jours d'immobilisation (total)</span><span class="v">${nf(b.immo_total_j)} j</span><span class="d">${b.immobilisations.length} période${b.immobilisations.length > 1 ? 's' : ''}</span></div>
+    <div class="card kpi ${ouverts ? 'alert' : ''}"><span class="l">Signalements ouverts</span><span class="v">${ouverts}</span><span class="d">${b.signalements.length} au total</span></div>
+  </div>
+  <div class="cols">
+    <div class="wide" style="display:flex;flex-direction:column;gap:22px">
+      <section class="card"><h2>Réparations et signalements</h2>${tableReparations(b.signalements, true)}</section>
+      <section class="card"><div class="bar" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Carnet du bateau</h2><button class="btn sm" id="carnet">+ Ajouter une note</button></div>
+        ${b.carnet.length ? `<div class="timeline">${b.carnet.map(c => `<div class="it"><span class="dt">${dateFr(c.date)}</span><span style="flex:1"><span class="badge b-gr">${esc(c.type)}</span> ${esc(c.texte)}${c.cout != null ? ` · <b>${eur(c.cout)}</b>` : ''}</span>
+          ${peut('commission') && c.type !== 'statut' ? `<button class="btn sm d" data-del="${c.id}" title="Supprimer">✕</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">Rien pour l\'instant</div>'}
+      </section>
+    </div>
+    <aside class="side">
+      <section class="card info"><h2>Rangement</h2><dl>
+        <dt>Bateau</dt><dd>${esc(b.lieu || '—')}${b.repere ? ' · n° ' + esc(b.repere) : ''}</dd>
+        <dt>Pelles couple</dt><dd>${rackLib(b.pelles_couple, rs)}</dd>
+        <dt>Pelles pointe</dt><dd>${rackLib(b.pelles_pointe, rs)}</dd>
+        <dt>N° de pelles</dt><dd>${esc(b.numeros_pelles || '—')}</dd></dl></section>
+      <section class="card info"><h2>Fiche</h2><dl>
+        <dt>Usage</dt><dd>${esc(USAGES[b.usage] || b.usage)}</dd>
+        <dt>Porteur</dt><dd>${esc(b.porteur || '—')}</dd>
+        <dt>Marque</dt><dd>${esc([b.marque, b.modele].filter(Boolean).join(' ') || '—')}</dd>
+        <dt>Année</dt><dd>${esc(b.annee || '—')}</dd>
+        ${b.prive ? `<dt>Propriétaire</dt><dd>${esc(b.proprietaire || '—')}</dd>` : ''}</dl></section>
+      <section class="card"><h2>Immobilisations</h2>
+        ${b.immobilisations.length ? `<div class="timeline">${b.immobilisations.map(i => `<div class="it"><span class="dt">${dCourt(i.debut)}</span><span style="flex:1">${i.statut === 'hs' ? 'Hors service' : "À l'atelier"} · <b>${i.jours} j</b>${i.fin ? '' : ' <span class="badge b-hs">en cours</span>'}${i.motif ? `<div class="small mute">${esc(i.motif)}</div>` : ''}</span></div>`).join('')}</div>` : '<div class="empty">Aucune</div>'}
+      </section>
+    </aside>
+  </div>`);
+  brancherReparations(() => vueBateau(id), b.signalements);
+  $('#sig').onclick = () => editeurSignalement(null, b.id, () => vueBateau(id));
+  $('#stat').onclick = () => changerStatut(b, () => vueBateau(id));
+  $('#carnet').onclick = () => ajouterCarnet(b, () => vueBateau(id));
+  const mod = $('#mod'); if (mod) mod.onclick = () => editeurBateau(b);
+  document.querySelectorAll('[data-del]').forEach(x => x.onclick = async () => {
+    if (!confirm('Supprimer cette ligne du carnet ?')) return;
+    if (await act('pilotage_carnet_supprimer', { p_id: x.dataset.del }, 'Supprimé')) vueBateau(id);
+  });
+}
+
+function changerStatut(b, apres) {
+  const opts = Object.entries(STATUTS).filter(([k]) => peut('commission') || ['en_service', 'atelier', 'hs'].includes(k));
+  modal(`<h3>Statut de ${esc(b.nom)}</h3>
+    <div class="chips">${opts.map(([k, [l]]) => `<button class="chip ${k === b.statut ? 'on' : ''}" data-s="${k}">${l}</button>`).join('')}</div>
+    <label class="f">Motif<input type="text" name="motif" value="${esc(b.statut !== 'en_service' ? b.statut_motif || '' : '')}" placeholder="ex. coque fendue, prêté au club de…"></label>
+    <div class="small mute">Hors service ou atelier : le bateau n'apparaît plus comme disponible sur la tablette et la durée d'immobilisation est comptée. En service : il peut ressortir, même si un signalement reste ouvert.</div>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+    (m, fermer) => {
+      let s = b.statut;
+      m.querySelectorAll('[data-s]').forEach(c => c.onclick = () => { s = c.dataset.s; m.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === c)); });
+      m.querySelector('#ok').onclick = async () => {
+        if (await act('pilotage_bateau_statut', { p_id: b.id, p_statut: s, p_motif: val(m, 'motif') }, 'Statut mis à jour')) { fermer(); C.parc = null; apres(); }
+      };
+    });
+}
+
+function ajouterCarnet(b, apres) {
+  modal(`<h3>Carnet de ${esc(b.nom)}</h3>
+    <div class="grid2"><label class="f">Type<select name="type"><option value="note">Note</option><option value="entretien">Entretien</option><option value="reglage">Réglage</option><option value="reparation">Réparation</option></select></label>
+      <label class="f">Date<input type="date" name="date" value="${auj()}"></label>
+      ${peut('commission') ? '<label class="f">Coût (€, facultatif)<input type="text" inputmode="decimal" name="cout"></label>' : ''}</div>
+    <label class="f">Texte<textarea name="texte" placeholder="ex. réglage des portants à 160 cm, changement des lacets…"></textarea></label>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Ajouter</button></div>`,
+    (m, fermer) => m.querySelector('#ok').onclick = async () => {
+      const cout = val(m, 'cout'); if (cout && num(cout) == null) return toast('Coût invalide', true);
+      if (await act('pilotage_carnet_ajouter', { p_bateau: b.id, p_type: val(m, 'type'), p_texte: val(m, 'texte'), p_cout: cout ? num(cout) : null, p_date: val(m, 'date') || null }, 'Ajouté au carnet')) { fermer(); apres(); }
+    });
+}
+
+async function editeurBateau(b) {
+  let rs; try { rs = await racks(); } catch (e) { return toast(e.message, true); }
+  b = b || { usage: 'L/C', prive: false };
+  const rackOpts = v => `<option value="">—</option>` + rs.map(r => `<option value="${esc(r.code)}" ${r.code === v ? 'selected' : ''}>${esc(r.code)} · ${esc(r.description)}</option>`).join('');
+  const lieux = [...new Set((C.parc || []).map(x => x.lieu).filter(Boolean).concat(['Cour', 'Garage', 'Quai']))];
+  modal(`<h3>${b.id ? 'Modifier ' + esc(b.nom) : 'Nouveau bateau'}</h3>
+    <div class="grid2">
+      <label class="f">Nom<input type="text" name="nom" value="${esc(b.nom || '')}"></label>
+      <label class="f">Type<input type="text" name="type" value="${esc(b.type || '')}" placeholder="1x, 2x, 2-, 4x+, 8+, yolette…"></label>
+      <label class="f">Usage<select name="usage">${Object.entries(USAGES).map(([k, l]) => `<option value="${k}" ${k === b.usage ? 'selected' : ''}>${k} · ${l}</option>`).join('')}</select></label>
+      <label class="f">Repère / n° d'emplacement<input type="text" name="repere" value="${esc(b.repere || '')}"></label>
+      <label class="f">Porteur (kg)<input type="text" name="porteur" value="${esc(b.porteur || '')}" placeholder="ex. 70-85"></label>
+      <label class="f">Marque<input type="text" name="marque" value="${esc(b.marque || '')}"></label>
+      <label class="f">Modèle<input type="text" name="modele" value="${esc(b.modele || '')}"></label>
+      <label class="f">Année<input type="number" name="annee" value="${esc(b.annee || '')}"></label>
+    </div>
+    <h3 style="font-size:17px;margin-top:6px">Rangement</h3>
+    <div class="grid2">
+      <label class="f">Emplacement du bateau<input type="text" name="lieu" list="lieux" value="${esc(b.lieu || '')}"><datalist id="lieux">${lieux.map(l => `<option value="${esc(l)}">`).join('')}</datalist></label>
+      <label class="f">Rack pelles de couple<select name="pelles_couple">${rackOpts(b.pelles_couple)}</select></label>
+      <label class="f">Rack pelles de pointe<select name="pelles_pointe">${rackOpts(b.pelles_pointe)}</select></label>
+      <label class="f">Numéros des pelles<input type="text" name="numeros_pelles" value="${esc(b.numeros_pelles || '')}" placeholder="ex. 12, 13"></label>
+    </div>
+    <label class="cb"><input type="checkbox" name="prive" ${b.prive ? 'checked' : ''}> Bateau privé</label>
+    <label class="f">Propriétaire (bateau privé)<input type="text" name="proprietaire" value="${esc(b.proprietaire || '')}"></label>
+    <div class="small mute">Pour retirer un bateau du parc, passez son statut à « Inactif » : son historique est conservé.</div>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+    (m, fermer) => m.querySelector('#ok').onclick = async () => {
+      const f = ['nom', 'type', 'usage', 'repere', 'porteur', 'marque', 'modele', 'annee', 'lieu', 'pelles_couple', 'pelles_pointe', 'numeros_pelles', 'prive', 'proprietaire'];
+      const data = { id: b.id || null }; f.forEach(k => data[k] = val(m, k));
+      const id = await act('pilotage_bateau_enregistrer', { p_data: data }, 'Fiche enregistrée');
+      if (id) { fermer(); C.parc = null; if (location.hash === '#bateau/' + id) vueBateau(id); else location.hash = '#bateau/' + id; }
+    });
+}
+
+// ───────── réparations ─────────
+let TOUS_SIGS = false;
+async function vueReparations() {
+  cadre('reparations');
+  try { SIGS_COURANTS = await rpc('pilotage_signalements', { p_tous: TOUS_SIGS }); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  setMain(`<div class="bar"><div class="chips grow"><button class="chip ${TOUS_SIGS ? '' : 'on'}" data-t="0">À traiter</button><button class="chip ${TOUS_SIGS ? 'on' : ''}" data-t="1">Tout l'historique</button></div>
+    <button class="btn p" id="nsig">+ Signaler un problème</button></div>
+    <section class="card"><h2>${TOUS_SIGS ? 'Tous les signalements' : 'Signalements à traiter'} (${SIGS_COURANTS.length})</h2>${tableReparations(SIGS_COURANTS)}</section>`);
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { TOUS_SIGS = b.dataset.t === '1'; vueReparations(); });
+  $('#nsig').onclick = () => editeurSignalement(null, null, vueReparations);
+  brancherReparations(vueReparations);
+}
+
+// ───────── rameurs ─────────
+let FILTRE_R = { q: '', f: 'actifs' };
+async function vueRameurs() {
+  cadre('rameurs');
+  try { C.rameurs = await rpc('pilotage_rameurs'); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  const R = C.rameurs;
+  const F = [['actifs', 'Actifs'], ['loisir', 'Loisir'], ['competition', 'Compétition'], ['verif', 'À vérifier'], ['inactifs', 'Inactifs']];
+  const nVerif = R.filter(r => r.a_verifier).length;
+  setMain(`
+  ${nVerif ? `<div class="warn">${nVerif} rameur${nVerif > 1 ? 's' : ''} ajouté${nVerif > 1 ? 's' : ''} depuis la tablette à vérifier (catégorie loisir par défaut).</div>` : ''}
+  <div class="bar"><input type="search" id="q" placeholder="Chercher un rameur…" value="${esc(FILTRE_R.q)}" style="max-width:320px">
+    <div class="chips grow">${F.map(([k, l]) => `<button class="chip ${FILTRE_R.f === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+    <button class="btn p" id="nr">+ Ajouter un rameur</button></div>
+  <section class="card"><div class="small mute" style="margin-bottom:8px">Loisir : bateaux L et L/C seulement. Compétition : tous les bateaux. Un clic sur la catégorie la change.</div><div id="liste"></div></section>`);
+  const dessiner = () => {
+    const q = FILTRE_R.q.toLowerCase();
+    const l = R.filter(r => {
+      if (q && !(r.prenom + ' ' + r.nom + ' ' + (r.licence || '')).toLowerCase().includes(q)) return false;
+      switch (FILTRE_R.f) {
+        case 'loisir': return r.actif && r.categorie === 'loisir';
+        case 'competition': return r.actif && r.categorie === 'competition';
+        case 'verif': return r.a_verifier;
+        case 'inactifs': return !r.actif;
+        default: return r.actif;
+      }
+    });
+    $('#liste').innerHTML = `<div class="small mute" style="margin-bottom:6px">${l.length} rameur${l.length > 1 ? 's' : ''}</div>` + (l.length ? `<div class="scroll"><table style="min-width:640px"><thead><tr>
+      <th>Nom</th><th>Prénom</th><th>Catégorie</th><th>N° adhérent</th><th class="r">Sorties saison</th><th>Dernière sortie</th><th></th></tr></thead><tbody>
+      ${l.map(r => `<tr><td class="b">${esc(r.nom)}</td><td>${esc(r.prenom)}${r.a_verifier ? ' <span class="badge b-at">à vérifier</span>' : ''}${!r.actif ? ' <span class="badge b-gr">inactif</span>' : ''}</td>
+        <td><button class="chip ${r.categorie === 'loisir' ? '' : 'on'}" data-cat="${r.id}" style="height:32px">${r.categorie === 'loisir' ? 'Loisir' : 'Compétition'}</button></td>
+        <td>${esc(r.licence || '—')}</td><td class="r">${r.sorties_saison || '—'}</td><td>${r.derniere_sortie ? dCourt(r.derniere_sortie) : '—'}</td>
+        <td class="r"><button class="btn sm" data-ed="${r.id}">Modifier</button></td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">Aucun rameur</div>');
+    document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editeurRameur(R.find(r => r.id === b.dataset.ed)));
+    document.querySelectorAll('[data-cat]').forEach(b => b.onclick = async () => {
+      const r = R.find(x => x.id === b.dataset.cat);
+      const cat = r.categorie === 'loisir' ? 'competition' : 'loisir';
+      if (await act('pilotage_rameur_enregistrer', { p_data: { ...r, categorie: cat } }, `${r.prenom} ${r.nom} : ${cat === 'loisir' ? 'loisir' : 'compétition'}`)) { r.categorie = cat; r.a_verifier = false; dessiner(); }
+    });
+  };
+  dessiner();
+  $('#q').oninput = e => { FILTRE_R.q = e.target.value; dessiner(); };
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRE_R.f = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); dessiner(); });
+  $('#nr').onclick = () => editeurRameur(null);
+}
+
+function editeurRameur(r) {
+  r = r || { categorie: 'loisir', actif: true };
+  modal(`<h3>${r.id ? esc(r.prenom + ' ' + r.nom) : 'Nouveau rameur'}</h3>
+    <div class="grid2">
+      <label class="f">Prénom<input type="text" name="prenom" value="${esc(r.prenom || '')}"></label>
+      <label class="f">Nom<input type="text" name="nom" value="${esc(r.nom || '')}"></label>
+      <label class="f">Catégorie<select name="categorie"><option value="loisir" ${r.categorie === 'loisir' ? 'selected' : ''}>Loisir (bateaux L et L/C)</option><option value="competition" ${r.categorie === 'competition' ? 'selected' : ''}>Compétition (tous les bateaux)</option></select></label>
+      <label class="f">N° d'adhérent / licence<input type="text" name="licence" value="${esc(r.licence || '')}"></label>
+    </div>
+    ${r.id ? `<label class="cb"><input type="checkbox" name="actif" ${r.actif ? 'checked' : ''}> Actif (apparaît sur la tablette)</label>` : ''}
+    <div class="acts">${r.id && peut('commission') ? '<button class="btn d" id="del" style="margin-right:auto">Supprimer</button>' : ''}<button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+    (m, fermer) => {
+      m.querySelector('#ok').onclick = async () => {
+        const data = { id: r.id || null, prenom: val(m, 'prenom'), nom: val(m, 'nom'), categorie: val(m, 'categorie'), licence: val(m, 'licence'), actif: r.id ? val(m, 'actif') : true };
+        if (await act('pilotage_rameur_enregistrer', { p_data: data }, 'Rameur enregistré')) { fermer(); vueRameurs(); }
+      };
+      const del = m.querySelector('#del'); if (del) del.onclick = async () => {
+        if (!confirm(`Supprimer ${r.prenom} ${r.nom} ? S'il a déjà des sorties, il sera seulement désactivé pour garder le registre.`)) return;
+        const x = await act('pilotage_rameur_supprimer', { p_id: r.id });
+        if (x) { toast(x === 'desactive' ? 'Désactivé (il a des sorties au registre)' : 'Supprimé'); fermer(); vueRameurs(); }
+      };
+    });
+}
+
+// ───────── registre des sorties ─────────
+async function vueSorties() {
+  cadre('sorties');
+  let d; try { d = await rpc('pilotage_sorties', { p_debut: PER.debut, p_fin: PER.fin }); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  const L = d.sorties, enCours = L.filter(s => !s.retour);
+  const parBateau = {}; L.forEach(s => parBateau[s.bateau] = (parBateau[s.bateau] || 0) + 1);
+  const top = Object.entries(parBateau).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const retard = s => !s.retour && new Date(s.retour_prevu) < new Date();
+  setMain(`
+  <div class="bar"><div class="grow">${barrePeriode()}</div><button class="btn" id="exp">Exporter le registre (CSV)</button></div>
+  <div class="kpis">
+    <div class="card kpi"><span class="l">Sorties · ${esc(perLib())}</span><span class="v">${nf(L.length)}</span><span class="d">${nf(d.heures)} h sur l'eau</span></div>
+    <div class="card kpi"><span class="l">Rameurs différents</span><span class="v">${nf(d.nb_rameurs)}</span><span class="d">au moins une sortie sur la période</span></div>
+    <div class="card kpi ${enCours.some(retard) ? 'alert' : ''}"><span class="l">Sur l'eau maintenant</span><span class="v">${enCours.length}</span><span class="d">${enCours.filter(retard).length ? enCours.filter(retard).length + ' en retard' : 'aucun retard'}</span></div>
+    <div class="card kpi"><span class="l">Bateaux les plus sortis</span><span class="d" style="font-size:15px;color:var(--txt)">${top.length ? top.map(([n, c]) => `${esc(n)} <b>${c}</b>`).join(' · ') : '—'}</span></div>
+  </div>
+  <section class="card"><h2>Registre des sorties</h2>
+    ${L.length ? `<div class="scroll"><table style="min-width:860px"><thead><tr><th>Date</th><th>Départ</th><th>Retour prévu</th><th>Retour</th><th>Bateau</th><th>Équipage</th><th>Matériel</th><th></th></tr></thead><tbody>
+    ${L.map(s => `<tr><td>${dateFr(s.depart, { weekday: 'short', day: 'numeric', month: 'short' })}</td><td>${heure(s.depart)}</td><td>${heure(s.retour_prevu)}</td>
+      <td>${s.retour ? heure(s.retour) + (s.par_encadrant ? '<div class="small mute">clôturé par un encadrant</div>' : '') : `<span class="badge ${retard(s) ? 'b-hs' : 'b-bl'}">${retard(s) ? 'En retard' : "Sur l'eau"}</span>`}</td>
+      <td class="b">${esc(s.bateau)} <span class="mute small">${esc(s.type)}</span></td><td>${s.rameurs.map(esc).join(', ')}</td>
+      <td>${s.materiel_ok === true ? '<span class="badge b-ok">OK</span>' : s.materiel_ok === false ? `<span class="badge b-at">Problème</span><div class="small mute">${esc(s.signalement || '')}</div>` : '—'}</td>
+      <td class="r">${!s.retour ? `<button class="btn sm" data-clo="${s.id}">Clôturer</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Aucune sortie sur la période</div>'}
+  </section>`);
+  brancherPeriode(vueSorties);
+  document.querySelectorAll('[data-clo]').forEach(b => b.onclick = async () => {
+    if (!confirm('Marquer cette sortie comme rentrée maintenant ?')) return;
+    if (await act('pilotage_sortie_cloturer', { p_id: b.dataset.clo }, 'Sortie clôturée')) vueSorties();
+  });
+  $('#exp').onclick = () => csv('registre-sorties-' + PER.debut + '-' + PER.fin + '.csv', [
+    ['Date', 'Départ', 'Retour prévu', 'Retour', 'Bateau', 'Type', 'Équipage', 'Matériel', 'Remarque', 'Clôturé par encadrant'],
+    ...L.map(s => [dateFr(s.depart), heure(s.depart), heure(s.retour_prevu), s.retour ? heure(s.retour) : '', s.bateau, s.type, s.rameurs.join(', '),
+      s.materiel_ok === true ? 'OK' : s.materiel_ok === false ? 'Problème' : '', s.signalement || '', s.par_encadrant ? 'oui' : ''])
+  ]);
+}
+
+// ───────── réglages ─────────
+async function vueReglages() {
+  cadre('reglages');
+  let g; try { g = C.reglages = await rpc('pilotage_reglages'); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
+  const adm = peut('admin'), com = peut('commission');
+  const v = x => x == null ? '' : esc(x);
+  const lien = g.cle_tablette ? TABLETTE_URL + '#cle=' + g.cle_tablette : '';
+  setMain(`
+  <div class="cols"><div class="wide" style="display:flex;flex-direction:column;gap:22px">
+    <section class="card"><h2>Suivi des réparations</h2>
+      <div class="grid2"><label class="f">Taux horaire main-d'œuvre (€/h)<input type="text" inputmode="decimal" data-r="taux_horaire_main_oeuvre" data-num value="${v(g.taux)}" ${com ? '' : 'disabled'} placeholder="à fixer avec le bureau"></label></div>
+      <div class="small mute" style="margin-top:6px">Le temps de réparation (Erik ou bénévoles) est converti en euros avec ce taux dans le tableau de bord.</div></section>
+
+    <section class="card"><div class="bar" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Racks à pelles</h2>${com ? '<button class="btn sm" id="nrack">+ Ajouter un rack</button>' : ''}</div>
+      <table><thead><tr><th>Code</th><th>Description</th><th></th></tr></thead><tbody>
+      ${g.racks.map(r => `<tr><td class="b">${esc(r.code)}</td><td>${esc(r.description)}</td><td class="r">${com ? `<button class="btn sm" data-rk="${esc(r.code)}">Modifier</button> <button class="btn sm d" data-rkd="${esc(r.code)}">✕</button>` : ''}</td></tr>`).join('')}
+      </tbody></table></section>
+
+    <section class="card"><h2>Cahier de sortie (tablette)</h2>
+      <div class="grid2">
+        <label class="f">Durée maximale d'une sortie (min)<input type="text" inputmode="numeric" data-r="duree_max_sortie_min" data-num value="${v(g.duree_max)}" ${adm ? '' : 'disabled'}></label>
+        <label class="f">Alerte de retard après (min)<input type="text" inputmode="numeric" data-r="alerte_retard_min" data-num value="${v(g.alerte_retard)}" ${adm ? '' : 'disabled'}></label>
+        ${adm ? `<label class="f">Code encadrant (4 à 6 chiffres)<input type="text" inputmode="numeric" data-r="pin_encadrant" value="${v(g.pin_encadrant)}"></label>` : ''}
+      </div>
+      <div class="small mute" style="margin-top:8px">Plan d'eau : ${g.plan_eau && g.plan_eau.ouvert ? '<b>ouvert</b>' : '<b style="color:var(--red)">fermé</b>' + (g.plan_eau && g.plan_eau.motif ? ' (' + esc(g.plan_eau.motif) + ')' : '')} · se change depuis l'espace encadrant de la tablette.</div>
+      ${adm ? `<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><span class="b">Lien d'installation de la tablette</span>
+        <div class="bar"><input type="text" readonly value="${esc(lien)}" id="lien" class="grow" style="min-width:240px;flex:1"><button class="btn sm" id="cop">Copier</button><button class="btn sm d" id="regen">Changer la clé</button></div>
+        <div class="small mute">À ouvrir une fois sur la tablette du hangar. Ne pas diffuser : il donne accès au cahier. Changer la clé déconnecte la tablette actuelle (il faudra rouvrir le nouveau lien dessus).</div></div>` : ''}
+    </section>
+
+    ${adm ? `<section class="card"><h2>Destinataires des alertes WhatsApp</h2>
+      <div class="grid2">
+        <label class="f">Retards de retour (sécurité)<input type="tel" data-r="whatsapp_securite" value="${v(g.whatsapp_securite)}" placeholder="+33…"></label>
+        <label class="f">Signalements matériel<input type="tel" data-r="whatsapp_materiel" value="${v(g.whatsapp_materiel)}" placeholder="+33…"></label>
+      </div><div class="small mute" style="margin-top:6px">L'envoi automatique des alertes sera branché dans une prochaine étape.</div></section>` : ''}
+  </div>
+  <aside class="side">
+    ${adm ? `<section class="card"><div class="bar" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Accès au site</h2><button class="btn sm" id="nacc">+ Ajouter</button></div>
+      <table><thead><tr><th>Nom</th><th>Rôle</th><th></th></tr></thead><tbody>
+      ${g.acces.map(a => `<tr><td class="b">${esc(a.nom)}${a.actif ? '' : ' <span class="badge b-gr">désactivé</span>'}<div class="small mute">${a.derniere_connexion ? 'vu le ' + dateFr(a.derniere_connexion) : 'jamais connecté'}</div></td><td>${ROLES[a.role]}</td><td class="r"><button class="btn sm" data-acc="${a.id}">Modifier</button></td></tr>`).join('')}
+      </tbody></table>
+      <div class="small mute" style="margin-top:10px"><b>Encadrant</b> : consulter, signaler, changer un statut HS/atelier, gérer les rameurs.<br><b>Commission</b> : en plus, fiches bateaux, réparations et coûts, racks.<br><b>Admin</b> : en plus, réglages de la tablette, alertes et accès.</div></section>` : ''}
+    <section class="card"><h2>Mon code</h2>
+      <label class="f">Code actuel<input type="password" id="c0" autocomplete="current-password"></label>
+      <label class="f" style="margin-top:10px">Nouveau code (6 caractères minimum)<input type="password" id="c1" autocomplete="new-password"></label>
+      <button class="btn p" id="chg" style="margin-top:12px">Changer mon code</button></section>
+  </aside></div>`);
+
+  document.querySelectorAll('[data-r]').forEach(i => i.onchange = async () => {
+    let x = i.value.trim();
+    if (i.dataset.num !== undefined) { const n = num(x); if (x && n == null) return toast('Nombre attendu', true); x = n; }
+    else if (!x) x = null;
+    if (await act('pilotage_reglage_enregistrer', { p_cle: i.dataset.r, p_valeur: x }, 'Enregistré')) C.tableau = null;
+  });
+  const rackEd = r => modal(`<h3>${r ? 'Rack ' + esc(r.code) : 'Nouveau rack'}</h3>
+    <label class="f">Code<input type="text" name="code" value="${esc(r ? r.code : '')}" ${r ? 'disabled' : ''}></label>
+    <label class="f">Description<input type="text" name="description" value="${esc(r ? r.description : '')}" placeholder="ex. Couple - 1x"></label>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+    (m, fermer) => m.querySelector('#ok').onclick = async () => {
+      if (await act('pilotage_rack_enregistrer', { p_code: r ? r.code : val(m, 'code'), p_description: val(m, 'description') }, 'Rack enregistré')) { fermer(); vueReglages(); }
+    });
+  const nr = $('#nrack'); if (nr) nr.onclick = () => rackEd(null);
+  document.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => rackEd(g.racks.find(r => r.code === b.dataset.rk)));
+  document.querySelectorAll('[data-rkd]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Supprimer le rack ${b.dataset.rkd} ? Les bateaux qui y renvoient garderont le code sans description.`)) return;
+    if (await act('pilotage_rack_supprimer', { p_code: b.dataset.rkd }, 'Rack supprimé')) vueReglages();
+  });
+  const cop = $('#cop'); if (cop) cop.onclick = () => { navigator.clipboard.writeText($('#lien').value).then(() => toast('Lien copié')); };
+  const rg = $('#regen'); if (rg) rg.onclick = async () => {
+    if (!confirm('Changer la clé de la tablette ? La tablette actuelle ne pourra plus enregistrer de sorties tant que le nouveau lien n\'aura pas été ouvert dessus.')) return;
+    if (await act('pilotage_reglage_enregistrer', { p_cle: 'cle_tablette', p_valeur: null }, 'Nouvelle clé créée')) vueReglages();
+  };
+  const accEd = a => modal(`<h3>${a ? esc(a.nom) : 'Nouvel accès'}</h3>
+    <label class="f">Prénom (identifiant de connexion)<input type="text" name="nom" value="${esc(a ? a.nom : '')}"></label>
+    <label class="f">Rôle<select name="role">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${a && a.role === k ? 'selected' : (!a && k === 'commission' ? 'selected' : '')}>${l}</option>`).join('')}</select></label>
+    <label class="f">${a ? 'Nouveau code (laisser vide pour ne pas changer)' : 'Code personnel (6 caractères minimum)'}<input type="text" name="code" autocomplete="off"></label>
+    ${a ? `<label class="cb"><input type="checkbox" name="actif" ${a.actif ? 'checked' : ''}> Accès actif</label>` : ''}
+    <div class="small mute">Transmettez le code à la personne de vive voix ou par message privé ; elle pourra le changer dans Réglages › Mon code.</div>
+    <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+    (m, fermer) => m.querySelector('#ok').onclick = async () => {
+      const data = { id: a ? a.id : null, nom: val(m, 'nom'), role: val(m, 'role'), code: val(m, 'code'), actif: a ? val(m, 'actif') : true };
+      if (await act('pilotage_acces_enregistrer', { p_data: data }, 'Accès enregistré')) { fermer(); vueReglages(); }
+    });
+  const na = $('#nacc'); if (na) na.onclick = () => accEd(null);
+  document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => accEd(g.acces.find(a => a.id === b.dataset.acc)));
+  $('#chg').onclick = async () => {
+    if (await act('pilotage_mon_code', { p_ancien: $('#c0').value, p_nouveau: $('#c1').value }, 'Code changé')) { $('#c0').value = ''; $('#c1').value = ''; }
+  };
+}
+
+// ───────── routeur ─────────
+function route() {
+  if (!S.jeton) return ecranConnexion();
+  document.querySelectorAll('.modal-bg').forEach(m => m.remove());
+  const [v, id] = location.hash.replace(/^#/, '').split('/');
+  window.scrollTo(0, 0);
+  switch (v) {
+    case 'parc': return vueParc();
+    case 'bateau': return vueBateau(id);
+    case 'reparations': return vueReparations();
+    case 'rameurs': return vueRameurs();
+    case 'sorties': return vueSorties();
+    case 'reglages': return vueReglages();
+    default: return vueTableau();
+  }
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
