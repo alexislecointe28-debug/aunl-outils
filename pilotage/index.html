@@ -95,6 +95,10 @@ label.cb input{width:22px;height:22px}
 .load{padding:40px;text-align:center;color:var(--mute)}
 .only-print{display:none}
 .acts-row{display:flex;gap:8px;justify-content:flex-end}
+.plan{margin-top:14px}
+.plan svg{width:100%;height:auto;display:block}
+.plan .leg{display:flex;gap:16px;justify-content:center;font-size:14px;font-weight:700;margin-top:4px}
+.plan .leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 .om{display:none}
 .hdr-acts{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:760px){
@@ -521,6 +525,31 @@ async function racks() {
   if (!C.reglages) C.reglages = await rpc('pilotage_reglages');
   return C.reglages.racks;
 }
+// Plan du garage (onglet Plan du Registre Bateaux) : travées à bateaux par type et racks à pelles A à H
+const PLAN_BAIES = [['2',184,339,75,106],['P',291,339,75,106],['8',377,217,75,228],['8',483,217,75,228],['1',570,182,75,112],['1',676,182,75,112],['4',570,304,75,141],['4',676,304,75,141]];
+const PLAN_RACKS = {F:[377,182,75,17,'4 cple'],G:[483,182,75,17,'4 & 8 cple'],H:[557,199,13,95,''],E:[184,304,182,19,'2x, F, C, Y cple'],A:[184,461,75,17,'2 pte'],B:[291,461,161,17,'8 pte'],C:[483,461,162,17,'2, Y, 4 pte'],D:[676,461,75,17,'1x']};
+function baieBateau(b){
+  if (b.lieu !== 'Garage') return null;
+  const t = String(b.type||''), d = t.charAt(0);
+  if (b.prive && (d==='1'||d==='2')) return 'P';
+  return ['1','2','4','8'].includes(d) ? d : null;
+}
+function planSVG(b){
+  const baie = baieBateau(b);
+  const racks = [b.pelles_couple, b.pelles_pointe].filter(r => r && PLAN_RACKS[r]);
+  if (!baie && !racks.length) return '';
+  const rect = (x,y,w,h,fill,stroke,sw) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+  let g = '<polygon points="365,170 764,170 764,490 172,490 172,293 365,293" fill="#fff" stroke="#12284C" stroke-width="3"/>'
+    + '<text x="268" y="262" font-size="30" font-weight="800" fill="#9CA3AF" text-anchor="middle">Garage</text>';
+  PLAN_BAIES.forEach(([k,x,y,w,h]) => { const on = k===baie;
+    g += rect(x,y,w,h, on?'#12284C':'#F3F4F6', on?'#12284C':'#D1D5DB', on?3:1.5)
+      + '<text x="'+(x+w/2)+'" y="'+(y+h/2+9)+'" font-size="'+(k==='P'?18:26)+'" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#9CA3AF')+'">'+(k==='P'?'Privé':k)+'</text>'; });
+  Object.entries(PLAN_RACKS).forEach(([k,[x,y,w,h]]) => { const on = racks.includes(k);
+    g += rect(x,y,w,h, on?'#C2410C':'#FDE7D6', on?'#7C2D12':'#F5C9A8', on?3:1.2)
+      + (w>20 ? '<text x="'+(x+w/2)+'" y="'+(y+h-4)+'" font-size="14" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#9A3412')+'">'+k+'</text>' : '<text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="13" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#9A3412')+'">'+k+'</text>'); });
+  const leg = (baie?'<span><i style="background:#12284C"></i>Bateau</span>':'')+(racks.length?'<span><i style="background:#C2410C"></i>Pelles</span>':'');
+  return '<div class="plan"><svg viewBox="160 160 616 342" role="img" aria-label="Plan du garage">'+g+'</svg><div class="leg">'+leg+'</div></div>';
+}
 const rackLib = (code, rs) => { if (!code) return '—'; const r = (rs || []).find(x => x.code === code); return r ? `${esc(code)} · ${esc(r.description)}` : esc(code); };
 
 async function vueBateau(id) {
@@ -556,7 +585,7 @@ async function vueBateau(id) {
         <dt>Bateau</dt><dd>${esc(b.lieu || '—')}${b.repere ? ' · n° ' + esc(b.repere) : ''}</dd>
         <dt>Pelles couple</dt><dd>${rackLib(b.pelles_couple, rs)}</dd>
         <dt>Pelles pointe</dt><dd>${rackLib(b.pelles_pointe, rs)}</dd>
-        <dt>N° de pelles</dt><dd>${b.numeros_pelles ? esc(b.numeros_pelles) : (b.pelles_couple || b.pelles_pointe) && b.repere ? esc(b.repere) + ' <span class="small mute" style="font-weight:400">(n° du bateau)</span>' : '—'}</dd></dl></section>
+        <dt>N° de pelles</dt><dd>${b.numeros_pelles ? esc(b.numeros_pelles) : (b.pelles_couple || b.pelles_pointe) && b.repere ? esc(b.repere) + ' <span class="small mute" style="font-weight:400">(n° du bateau)</span>' : '—'}</dd></dl>${planSVG(b)}</section>
       <section class="card info"><h2>Fiche</h2><dl>
         <dt>Usage</dt><dd>${esc(USAGES[b.usage] || b.usage)}</dd>
         <dt>Porteur</dt><dd>${esc(b.porteur || '—')}</dd>

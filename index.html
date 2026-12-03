@@ -94,6 +94,12 @@ h2{margin:0;font-size:24px;font-weight:700}
 .green{background:#15803D}
 .rang{background:#E8EEF8;border:2px solid #12284C;border-radius:14px;padding:14px 18px;font-size:18px;color:#12284C;line-height:1.45}
 .rang b{font-weight:800}
+.rangflex{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.rangflex>div:first-child{flex:1 1 260px}
+.plan{flex:0 1 380px;min-width:260px}
+.plan svg{width:100%;height:auto;display:block}
+.plan .leg{display:flex;gap:16px;justify-content:center;font-size:15px;font-weight:700;margin-top:4px}
+.plan .leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 .durs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .dur{height:170px;border-radius:20px;border:2px solid #D1D5DB;background:#fff;font-size:54px;font-weight:800;color:#111827}
 .dur.on{border:4px solid #12284C;background:#E8EEF8;color:#12284C}
@@ -185,6 +191,34 @@ function famille(b){ const t=(b.type||'').toLowerCase();
   return 'can'; }
 const FAM = [['1x','Skiffs 1x'],['2x','Doubles'],['4','Quatre'],['8','Huit'],['yol','Yolettes'],['can','Canoës · planche'],['prive','Privés']];
 function rackTxt(code){ if(!code) return null; const d = S.data && S.data.racks && S.data.racks[code]; return code==='Cour' ? 'dans la cour' : 'au rack '+code+(d?' ('+d+')':''); }
+// Durée unique pour toutes les sorties (réglage « durée maximale » du site de pilotage, 2 h par défaut)
+function dureeSortie(){ return +((S.data && S.data.duree_max_min) || 120); }
+
+// Plan du garage (onglet Plan du Registre Bateaux) : travées à bateaux par type et racks à pelles A à H
+const PLAN_BAIES = [['2',184,339,75,106],['P',291,339,75,106],['8',377,217,75,228],['8',483,217,75,228],['1',570,182,75,112],['1',676,182,75,112],['4',570,304,75,141],['4',676,304,75,141]];
+const PLAN_RACKS = {F:[377,182,75,17,'4 cple'],G:[483,182,75,17,'4 & 8 cple'],H:[557,199,13,95,''],E:[184,304,182,19,'2x, F, C, Y cple'],A:[184,461,75,17,'2 pte'],B:[291,461,161,17,'8 pte'],C:[483,461,162,17,'2, Y, 4 pte'],D:[676,461,75,17,'1x']};
+function baieBateau(b){
+  if (b.lieu !== 'Garage') return null;
+  const t = String(b.type||''), d = t.charAt(0);
+  if (b.prive && (d==='1'||d==='2')) return 'P';
+  return ['1','2','4','8'].includes(d) ? d : null;
+}
+function planSVG(b){
+  const baie = baieBateau(b);
+  const racks = [b.pelles_couple, b.pelles_pointe].filter(r => r && PLAN_RACKS[r]);
+  if (!baie && !racks.length) return '';
+  const rect = (x,y,w,h,fill,stroke,sw) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+  let g = '<polygon points="365,170 764,170 764,490 172,490 172,293 365,293" fill="#fff" stroke="#12284C" stroke-width="3"/>'
+    + '<text x="268" y="262" font-size="30" font-weight="800" fill="#9CA3AF" text-anchor="middle">Garage</text>';
+  PLAN_BAIES.forEach(([k,x,y,w,h]) => { const on = k===baie;
+    g += rect(x,y,w,h, on?'#12284C':'#F3F4F6', on?'#12284C':'#D1D5DB', on?3:1.5)
+      + '<text x="'+(x+w/2)+'" y="'+(y+h/2+9)+'" font-size="'+(k==='P'?18:26)+'" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#9CA3AF')+'">'+(k==='P'?'Privé':k)+'</text>'; });
+  Object.entries(PLAN_RACKS).forEach(([k,[x,y,w,h]]) => { const on = racks.includes(k);
+    g += rect(x,y,w,h, on?'#C2410C':'#FDE7D6', on?'#7C2D12':'#F5C9A8', on?3:1.2)
+      + (w>20 ? '<text x="'+(x+w/2)+'" y="'+(y+h-4)+'" font-size="14" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#9A3412')+'">'+k+'</text>' : '<text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="13" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#9A3412')+'">'+k+'</text>'); });
+  const leg = (baie?'<span><i style="background:#12284C"></i>Bateau</span>':'')+(racks.length?'<span><i style="background:#C2410C"></i>Pelles</span>':'');
+  return '<div class="plan"><svg viewBox="160 160 616 342" role="img" aria-label="Plan du garage">'+g+'</svg><div class="leg">'+leg+'</div></div>';
+}
 function rangement(b){
   const lieu = b.lieu ? (b.lieu==='Quai'?'sur le quai':b.lieu==='Garage'?'au garage':'dans la cour') : 'emplacement non renseigné';
   const parts = ['<b>Bateau</b> : '+lieu+(b.repere?', n° '+esc(b.repere):'')];
@@ -194,7 +228,8 @@ function rangement(b){
   if (b.pelles_couple) parts.push('<b>Pelles de couple</b> : '+esc(rackTxt(b.pelles_couple))+n);
   if (b.pelles_pointe) parts.push('<b>Pelles de pointe</b> : '+esc(rackTxt(b.pelles_pointe))+n);
   if (!b.pelles_couple && !b.pelles_pointe) parts.push('<b>Pelles</b> : emplacement non renseigné');
-  return parts.join('<br>');
+  const plan = planSVG(b);
+  return plan ? '<div class="rangflex"><div>'+parts.join('<br>')+'</div>'+plan+'</div>' : parts.join('<br>');
 }
 const rameur = (id) => (S.data.rameurs||[]).find(r=>r.id===id);
 const bateau = (id) => (S.data.bateaux||[]).find(b=>b.id===id);
@@ -227,7 +262,7 @@ function vBateau(){
     else if (b.statut==='prete'){ cls+=' off'; sub='Prêté'; dis=true; }
     return '<button class="'+cls+'" data-a="pickBoat" data-id="'+b.id+'" '+(dis?'disabled':'')+'><b>'+esc(b.nom)+'</b><span>'+sub+'</span></button>';
   }).join('') || '<div class="empty" style="grid-column:1/-1">Aucun bateau dans cette catégorie</div>';
-  return bar('Étape 1 sur 3 · Quel bateau ?','home')+'<main><div class="tabs">'+FAM.map(([k,l])=>'<button class="tab'+(S.tabType===k?' on':'')+'" data-a="tab" data-id="'+k+'">'+l+'</button>').join('')+'</div><div class="grid">'+tiles+'</div></main>';
+  return bar('Étape 1 sur 2 · Quel bateau ?','home')+'<main><div class="tabs">'+FAM.map(([k,l])=>'<button class="tab'+(S.tabType===k?' on':'')+'" data-a="tab" data-id="'+k+'">'+l+'</button>').join('')+'</div><div class="grid">'+tiles+'</div></main>';
 }
 
 function vRameurs(){
@@ -257,12 +292,12 @@ function vRameurs(){
   const seats = Array.from({length:n},(_,i)=>'<div class="seat"><div><small>Place '+(i+1)+(n>1&&i===n-1&&(b.type||'').includes('+')?' · barreur':'')+'</small><b>'+(sel[i]?esc(name(sel[i])):'—')+'</b></div>'+(sel[i]?'<button data-a="toggleR" data-id="'+sel[i]+'" aria-label="Retirer">×</button>':'')+'</div>').join('');
   const warn = (b.usage==='C' && sel.some(id => (rameur(id)||{}).categorie==='loisir')) ? '<div class="msg">Bateau réservé à la compétition : un rameur loisir ne peut pas le prendre.</div>' : '';
   const nouveau = S.newR ? '<div class="kbd"><input id="np" placeholder="Prénom" autocomplete="off"><input id="nn" placeholder="Nom" autocomplete="off"><button class="tab on" data-a="saveNew">Ajouter</button></div>' : '<button class="link" style="align-self:flex-start" data-a="newR">Je ne suis pas dans la liste</button>';
-  return bar('Étape 2 sur 3 · Qui rame ?','partir', esc(b.nom)+' · '+esc(b.type))+'<main><div class="row"><section style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">'+
+  return bar('Étape 2 sur 2 · Qui rame ?','partir', esc(b.nom)+' · '+esc(b.type))+'<main><div class="row"><section style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">'+
     '<div class="rang">'+rangement(b)+'</div>'+eqHTML+
     (part.length?'<div class="lbl">Rament souvent avec '+esc(firstName)+'</div><div class="chips">'+part.map(chip).join('')+'</div>':'')+
     (cren.length?'<div class="lbl" style="color:#374151">Habitués de ce créneau</div><div class="chips">'+cren.map(chip).join('')+'</div>':'')+
     '<div class="lbl" style="color:#4B5563">'+(S.data.rameurs.length?'Quelqu\'un d\'autre ? Tapez son nom':'Liste des rameurs en cours de chargement par le club')+'</div>'+clavier+resultats+nouveau+warn+
-    '</section><aside class="seats"><div class="lbl">Équipage · '+n+' place'+(n>1?'s':'')+'</div>'+seats+'<div style="flex:1"></div><button class="next" data-a="toDuree" '+(sel.length&&!warn?'':'disabled')+'>Suivant</button></aside></div></main>';
+    '</section><aside class="seats"><div class="lbl">Équipage · '+n+' place'+(n>1?'s':'')+'</div>'+seats+'<div style="flex:1"></div><button class="next green" data-a="partirOk" '+(sel.length&&!warn&&!S.busy?'':'disabled')+'>C\'est parti<span style="display:block;font-size:17px;font-weight:600">retour avant '+hm(Date.now()+dureeSortie()*60000)+'</span></button></aside></div></main>';
 }
 
 function vDuree(){
@@ -331,7 +366,7 @@ document.addEventListener('click', async (ev) => {
       case 'saveNew': { const p=document.getElementById('np').value, n=document.getElementById('nn').value; const rid = await rpc('tablette_ajouter_rameur',{p_prenom:p,p_nom:n}); await load(); S.newR=false; S.dep.rameurs.push(rid); S.screen='rameurs'; toast('Ajouté : la commission vérifiera la fiche'); break; }
       case 'toDuree': S.dep.duree = S.dep.duree || null; S.screen='duree'; break;
       case 'dur': S.dep.duree=+id; break;
-      case 'partirOk': S.busy=true; render(); await rpc('tablette_depart',{p_bateau:S.dep.bateau,p_rameurs:S.dep.rameurs,p_duree_min:S.dep.duree}); S.busy=false; toast('Bonne sortie ! Retour prévu avant '+hm(Date.now()+S.dep.duree*60000)); S.dep=null; S.screen='home'; await load(); return;
+      case 'partirOk': S.dep.duree = dureeSortie(); S.busy=true; render(); await rpc('tablette_depart',{p_bateau:S.dep.bateau,p_rameurs:S.dep.rameurs,p_duree_min:S.dep.duree}); S.busy=false; toast('Bonne sortie ! Retour prévu avant '+hm(Date.now()+S.dep.duree*60000)); S.dep=null; S.screen='home'; await load(); return;
       case 'retour': { const s=S.data.sorties.find(x=>x.id===id); S.ret={id, bateauNom:s.bateau}; S.screen='retour'; break; }
       case 'retourBack': S.screen='retour'; break;
       case 'retOk': await rpc('tablette_retour',{p_sortie:S.ret.id,p_ok:true}); toast('Retour enregistré. Merci !'); S.ret=null; S.screen='home'; await load(); return;
