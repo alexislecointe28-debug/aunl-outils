@@ -37,6 +37,7 @@ main{flex:1;padding:24px 32px;display:flex;flex-direction:column;gap:18px}
 .bar h1{margin:0;font-size:24px;font-weight:700;text-align:center;flex:1}
 .back{background:none;border:none;color:#fff;font-size:21px;font-weight:600;display:flex;align-items:center;gap:8px;padding:14px 0;min-width:130px}
 .bar .side{min-width:130px;text-align:right;font-size:20px;font-weight:600}
+.hbtn{height:52px;padding:0 20px;border-radius:12px;border:2px solid #fff;background:#B91C1C;color:#fff;font-size:18px;font-weight:800}
 .home{display:flex;gap:28px;flex:1}
 .home .col{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
 h2{margin:0;font-size:24px;font-weight:700}
@@ -328,7 +329,7 @@ function vEnc(){
   const d=S.data, pe=d.plan_eau||{ouvert:true}, ouvert = pe.ouvert!==false;
   const motifs=['Crue','Vent','Brouillard','Nuit','Autre'];
   const list = d.sorties.map(s=>'<div class="card" style="cursor:default"><div><div class="t">'+esc(s.bateau)+'</div><div class="s">'+esc((s.rameurs||[]).join(' · '))+' · retour prévu '+hm(s.retour_prevu)+'</div></div><div style="display:flex;gap:10px"><button class="tab" data-a="prol" data-id="'+s.id+'">+30 min</button><button class="tab on" data-a="clot" data-id="'+s.id+'">Il est rentré</button></div></div>').join('') || '<div class="empty">Aucune sortie en cours</div>';
-  return bar('Espace encadrant','home','')+'<main><div class="row"><section style="flex:1;display:flex;flex-direction:column;gap:16px"><h2>Plan d\'eau</h2><div class="box" style="display:flex;flex-direction:column;gap:16px"><div class="pill '+(ouvert?'ok':'ko')+'" style="align-self:flex-start"><i></i>'+(ouvert?'Ouvert':'Fermé'+(pe.motif?' · '+esc(pe.motif):''))+'</div>'+(ouvert?'<div class="lbl">Motif de fermeture</div><div class="chips">'+motifs.map(m=>'<button class="chip'+(S.enc.motif===m?' on':'')+'" data-a="motif" data-id="'+m+'">'+m+'</button>').join('')+'</div><button class="next" style="background:#B91C1C" data-a="fermer" '+(S.enc.motif?'':'disabled')+'>Fermer le plan d\'eau</button>':'<button class="next green" data-a="ouvrir">Rouvrir le plan d\'eau</button>')+'</div></section><section style="flex:1;display:flex;flex-direction:column;gap:14px"><h2>Sorties en cours</h2>'+list+'</section></div></main>';
+  return bar('Espace encadrant','home','<button class="hbtn" data-a="home">Quitter l\'espace encadrant</button>')+'<main><div class="row"><section style="flex:1;display:flex;flex-direction:column;gap:16px"><h2>Plan d\'eau</h2><div class="box" style="display:flex;flex-direction:column;gap:16px"><div class="pill '+(ouvert?'ok':'ko')+'" style="align-self:flex-start"><i></i>'+(ouvert?'Ouvert':'Fermé'+(pe.motif?' · '+esc(pe.motif):''))+'</div>'+(ouvert?'<div class="lbl">Motif de fermeture</div><div class="chips">'+motifs.map(m=>'<button class="chip'+(S.enc.motif===m?' on':'')+'" data-a="motif" data-id="'+m+'">'+m+'</button>').join('')+'</div><button class="next" style="background:#B91C1C" data-a="fermer" '+(S.enc.motif?'':'disabled')+'>Fermer le plan d\'eau</button>':'<button class="next green" data-a="ouvrir">Rouvrir le plan d\'eau</button>')+'</div></section><section style="flex:1;display:flex;flex-direction:column;gap:14px"><h2>Sorties en cours</h2>'+list+'</section></div></main>';
 }
 
 function render(){
@@ -386,6 +387,14 @@ document.addEventListener('click', async (ev) => {
   } catch(e){ S.busy=false; toast(e.message, true); }
   render();
 });
+
+// Mise à jour automatique : la tablette reste allumée des jours sans recharger la page.
+// Toutes les 5 min, on compare la page en ligne à celle chargée ; si elle a changé, on recharge
+// dès que l'écran est sur l'accueil (jamais au milieu d'une saisie).
+let versionChargee = null, majDispo = false;
+async function versionEnLigne(){ try { const t = await fetch(location.pathname+'?v='+Date.now(), {cache:'no-store'}).then(r=>r.text()); let h=0; for (let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return h; } catch(e){ return null; } }
+versionEnLigne().then(v => versionChargee = v);
+setInterval(async () => { const v = await versionEnLigne(); if (v!==null && versionChargee!==null && v!==versionChargee) majDispo = true; if (majDispo && S.screen==='home') location.reload(); }, 5*60e3);
 
 // Retour automatique à l'accueil après 2 min sans toucher l'écran
 let lastTouch = Date.now();
