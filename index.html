@@ -73,6 +73,15 @@ h2{margin:0;font-size:24px;font-weight:700}
 .chip{min-height:58px;border-radius:999px;border:2px solid #D1D5DB;background:#fff;font-size:20px;font-weight:600;padding:0 22px;color:#111827}
 .chip.on{border:3px solid #12284C;background:#E8EEF8;color:#12284C;font-weight:700}
 .chip.lo{opacity:.45}
+.qbox{display:flex;align-items:center;gap:10px;min-height:58px;border:3px solid #12284C;border-radius:12px;padding:6px 8px 6px 16px;background:#fff}
+.qtxt{flex:1;font-size:26px;font-weight:800;letter-spacing:.06em}
+.qtxt .ph{font-size:18px;font-weight:500;letter-spacing:0;color:#6B7280}
+.qbox button{height:44px;padding:0 16px;border-radius:10px;border:2px solid #D1D5DB;background:#fff;font-size:17px;font-weight:700}
+.kb{display:flex;flex-direction:column;gap:8px}
+.kbrow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.kbrow button{height:56px;border-radius:10px;border:2px solid #D1D5DB;background:#fff;font-size:22px;font-weight:700}
+.kbrow button:active{background:#12284C;color:#fff}
+.kbrow button.bk{grid-column:span 3;background:#F3F4F6}
 .abc{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:8px}
 .abc button{height:52px;border-radius:10px;border:2px solid #D1D5DB;background:#fff;font-size:20px;font-weight:700}
 .abc button.on{background:#12284C;color:#fff;border-color:#12284C}
@@ -124,7 +133,7 @@ lireCleUrl();
 window.addEventListener('hashchange', () => { if (lireCleUrl()) location.reload(); });
 let CLE = null; try { CLE = localStorage.getItem('aunl_cle'); } catch(e){}
 
-const S = { screen:'home', data:null, cond:{}, dep:null, ret:null, pin:null, pinAt:0, pinBuf:'', pinNext:null, enc:{}, tabType:'1x', letter:null, sugg:null, newR:false, busy:false };
+const S = { screen:'home', data:null, cond:{}, dep:null, ret:null, pin:null, pinAt:0, pinBuf:'', pinNext:null, enc:{}, tabType:'1x', q:'', sugg:null, newR:false, busy:false };
 const $ = (h) => { const t=document.createElement('template'); t.innerHTML=h.trim(); return t.content; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm = (d) => { const x=new Date(d); return x.getHours()+' h '+String(x.getMinutes()).padStart(2,'0'); };
@@ -228,9 +237,20 @@ function vRameurs(){
   const chip = id => { const r=rameur(id); if(!r) return ''; const on = sel.includes(id); const lo = b.usage==='C' && r.categorie==='loisir'; return '<button class="chip'+(on?' on':'')+(lo?' lo':'')+'" data-a="toggleR" data-id="'+id+'">'+esc(nomCourt(r))+(on?' ✓':'')+'</button>'; };
   const part = (sug.partenaires||[]).filter(id=>!sel.includes(id)).slice(0,5);
   const cren = (sug.creneau||[]).filter(id=>!sel.includes(id) && !part.includes(id)).slice(0,6);
-  let lettre = '';
-  if (S.letter){ const L = S.letter; const lst = S.data.rameurs.filter(r => (r.nom||'').toUpperCase().startsWith(L) || (r.prenom||'').toUpperCase().startsWith(L));
-    lettre = '<div class="chips">'+(lst.map(r=>chip(r.id)).join('') || '<span style="font-size:18px;color:#4B5563">Personne avec cette lettre</span>')+'</div>'; }
+  // Recherche en tapant : chaque lettre resserre la liste (début du prénom ou du nom, sans accents)
+  const sansAcc = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  let resultats = '';
+  if (S.q){
+    const q = sansAcc(S.q);
+    const lst = S.data.rameurs.filter(r => { const mots = sansAcc(r.prenom+' '+r.nom).split(/[\s\-']+/); return mots.some(m => m.startsWith(q)) || sansAcc(r.prenom+' '+r.nom).startsWith(q); })
+      .sort((x,y) => (sansAcc(x.prenom).startsWith(q)?0:1)-(sansAcc(y.prenom).startsWith(q)?0:1) || x.prenom.localeCompare(y.prenom,'fr') || x.nom.localeCompare(y.nom,'fr'));
+    const MAX = 12;
+    resultats = '<div class="chips">'+(lst.slice(0,MAX).map(r=>chip(r.id).replace('data-a="toggleR"','data-a="pickQ"')).join('') || '<span style="font-size:18px;color:#4B5563">Personne ne correspond</span>')+'</div>'
+      + (lst.length>MAX ? '<div style="font-size:16px;color:#4B5563">+ '+(lst.length-MAX)+' autres : continuez à taper</div>' : '');
+  }
+  const ligne = l => '<div class="kbrow">'+l.split('').map(c=>'<button data-a="key" data-id="'+c+'">'+c+'</button>').join('')+'</div>';
+  const clavier = '<div class="qbox"><span class="qtxt">'+(S.q?esc(S.q):'<span class="ph">Tapez le début du prénom ou du nom</span>')+'</span>'+(S.q?'<button data-a="clearQ">Effacer</button>':'')+'</div>'
+    + '<div class="kb">'+ligne('AZERTYUIOP')+ligne('QSDFGHJKLM')+'<div class="kbrow">'+'WXCVBN-'.split('').map(c=>'<button data-a="key" data-id="'+c+'">'+c+'</button>').join('')+'<button class="bk" data-a="bksp" aria-label="Effacer une lettre">⌫</button></div></div>';
   const firstName = sel.length ? name(sel[0]) : '';
   const seats = Array.from({length:n},(_,i)=>'<div class="seat"><div><small>Place '+(i+1)+(n>1&&i===n-1&&(b.type||'').includes('+')?' · barreur':'')+'</small><b>'+(sel[i]?esc(name(sel[i])):'—')+'</b></div>'+(sel[i]?'<button data-a="toggleR" data-id="'+sel[i]+'" aria-label="Retirer">×</button>':'')+'</div>').join('');
   const warn = (b.usage==='C' && sel.some(id => (rameur(id)||{}).categorie==='loisir')) ? '<div class="msg">Bateau réservé à la compétition : un rameur loisir ne peut pas le prendre.</div>' : '';
@@ -239,7 +259,7 @@ function vRameurs(){
     '<div class="rang">'+rangement(b)+'</div>'+eqHTML+
     (part.length?'<div class="lbl">Rament souvent avec '+esc(firstName)+'</div><div class="chips">'+part.map(chip).join('')+'</div>':'')+
     (cren.length?'<div class="lbl" style="color:#374151">Habitués de ce créneau</div><div class="chips">'+cren.map(chip).join('')+'</div>':'')+
-    '<div class="lbl" style="color:#4B5563">'+(S.data.rameurs.length?'Quelqu\'un d\'autre ? Touchez l\'initiale':'Liste des rameurs en cours de chargement par le club')+'</div><div class="abc">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button class="'+(S.letter===l?'on':'')+'" data-a="letter" data-id="'+l+'">'+l+'</button>').join('')+'</div>'+lettre+nouveau+warn+
+    '<div class="lbl" style="color:#4B5563">'+(S.data.rameurs.length?'Quelqu\'un d\'autre ? Tapez son nom':'Liste des rameurs en cours de chargement par le club')+'</div>'+clavier+resultats+nouveau+warn+
     '</section><aside class="seats"><div class="lbl">Équipage · '+n+' place'+(n>1?'s':'')+'</div>'+seats+'<div style="flex:1"></div><button class="next" data-a="toDuree" '+(sel.length&&!warn?'':'disabled')+'>Suivant</button></aside></div></main>';
 }
 
@@ -295,12 +315,16 @@ document.addEventListener('click', async (ev) => {
       case 'home': S.screen='home'; S.dep=null; S.ret=null; await load(); return;
       case 'partir': S.dep={bateau:null,rameurs:[],duree:null}; S.screen='bateau'; break;
       case 'tab': S.tabType=id; break;
-      case 'pickBoat': S.dep.bateau=id; S.dep.rameurs=[]; S.letter=null; S.newR=false; S.sugg=await rpc('tablette_suggestions',{p_bateau:id}); S.screen='rameurs'; break;
+      case 'pickBoat': S.dep.bateau=id; S.dep.rameurs=[]; S.q=''; S.newR=false; S.sugg=await rpc('tablette_suggestions',{p_bateau:id}); S.screen='rameurs'; break;
       case 'toRameurs': S.screen='rameurs'; break;
       case 'eq': { const e = (S.sugg.equipages||[]).filter(e => e.ids.every(i=>rameur(i)))[+id]; const n=places(bateau(S.dep.bateau).type); S.dep.rameurs = e.ids.slice(0,n); break; }
+      case 'pickQ': S.q = '';
+      // falls through
       case 'toggleR': { const s=S.dep.rameurs, n=places(bateau(S.dep.bateau).type); const i=s.indexOf(id); if(i>=0) s.splice(i,1); else if(s.length<n) s.push(id); else { toast('Toutes les places sont prises', true); break; }
         if (s.length===1){ try{ const p = await rpc('tablette_suggestions',{p_bateau:S.dep.bateau,p_rameur:s[0]}); S.sugg.partenaires=p.partenaires; }catch(e){} } break; }
-      case 'letter': S.letter = S.letter===id ? null : id; break;
+      case 'key': if (S.q.length < 20) S.q += id; break;
+      case 'bksp': S.q = S.q.slice(0,-1); break;
+      case 'clearQ': S.q = ''; break;
       case 'newR': S.newR=true; render(); setTimeout(()=>{ const i=document.getElementById('np'); if(i) i.focus(); },50); return;
       case 'saveNew': { const p=document.getElementById('np').value, n=document.getElementById('nn').value; const rid = await rpc('tablette_ajouter_rameur',{p_prenom:p,p_nom:n}); await load(); S.newR=false; S.dep.rameurs.push(rid); S.screen='rameurs'; toast('Ajouté : la commission vérifiera la fiche'); break; }
       case 'toDuree': S.dep.duree = S.dep.duree || null; S.screen='duree'; break;
