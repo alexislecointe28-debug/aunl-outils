@@ -131,10 +131,15 @@ function toast(msg, err) {
 }
 
 async function rpc(fn, args = {}) {
-  const r = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
-    method: 'POST', headers: { apikey: SUPA_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify(fn === 'pilotage_connexion' ? args : { p_jeton: S.jeton, ...args })
-  });
+  let r;
+  try {
+    r = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST', headers: { apikey: SUPA_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify(fn === 'pilotage_connexion' ? args : { p_jeton: S.jeton, ...args })
+    });
+  } catch (e) {
+    throw new Error(navigator.onLine === false ? 'Pas de connexion internet : rien n\'a été enregistré, réessayez.' : 'Le serveur n\'a pas pu être joint : rien n\'a été enregistré, réessayez dans un instant.');
+  }
   const txt = await r.text();
   let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
   if (!r.ok) {
