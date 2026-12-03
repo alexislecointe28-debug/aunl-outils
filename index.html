@@ -118,7 +118,10 @@ const LAT = 45.796, LON = 4.846; // AUNL, quai Clémenceau
 const STATION = 'U471001003';   // Saône à Couzon-au-Mont-d'Or (Vigicrues / Hub'Eau)
 
 // Clé de la tablette : transmise une fois via #cle=... puis gardée sur l'appareil
-(function(){ const m = location.hash.match(/cle=([^&]+)/); if (m) { try { localStorage.setItem('aunl_cle', m[1]); } catch(e){} history.replaceState(null,'',location.pathname); } })();
+function lireCleUrl(){ const m = location.hash.match(/cle=([^&]+)/); if (!m) return false; try { localStorage.setItem('aunl_cle', decodeURIComponent(m[1]).trim()); } catch(e){} history.replaceState(null,'',location.pathname); return true; }
+lireCleUrl();
+// Lien d'installation ouvert alors que la page était déjà affichée : on mémorise la clé et on recharge
+window.addEventListener('hashchange', () => { if (lireCleUrl()) location.reload(); });
 let CLE = null; try { CLE = localStorage.getItem('aunl_cle'); } catch(e){}
 
 const S = { screen:'home', data:null, cond:{}, dep:null, ret:null, pin:null, pinAt:0, pinBuf:'', pinNext:null, enc:{}, tabType:'1x', letter:null, sugg:null, newR:false, busy:false };

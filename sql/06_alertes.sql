@@ -127,7 +127,10 @@ begin
     raise exception 'Réglage inconnu';
   end if;
   if p_cle = 'cle_tablette' then
-    v := to_jsonb(translate(encode(gen_random_bytes(18), 'base64'), '+/=', '-_'));
+    -- 12 caractères sans ambiguïté (pas de i, l, o, 0, 1), en 3 groupes : facile à recopier sur une tablette
+    v := to_jsonb((select substr(k, 1, 4) || '-' || substr(k, 5, 4) || '-' || substr(k, 9, 4) from (
+           select string_agg(substr('abcdefghjkmnpqrstuvwxyz23456789', get_byte(b, i) % 31 + 1, 1), '' order by i) k
+           from (select gen_random_bytes(12) b) x, generate_series(0, 11) i) y));
   elsif p_cle = 'pin_encadrant' and (v #>> '{}') !~ '^\d{4,6}$' then
     raise exception 'Le code encadrant doit faire 4 à 6 chiffres';
   elsif p_cle in ('duree_max_sortie_min','alerte_retard_min') and (v #>> '{}') !~ '^\d+$' then
