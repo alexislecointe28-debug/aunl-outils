@@ -331,58 +331,48 @@ async function vueTableau() {
   let d;
   try { d = await rpc('pilotage_tableau', { p_debut: PER.debut, p_fin: PER.fin }); } catch (e) { return setMain(`<div class="err">${esc(e.message)}</div>`); }
   C.tableau = d;
-  const total = Number(d.pieces) + Number(d.main_oeuvre) + Number(d.entretien);
-  const maxTop = Math.max(1, ...d.top.map(t => Number(t.cout)));
+  const maxTop = Math.max(1, ...d.top.map(t => Number(t.immo_j)));
   setMain(`
   <div class="bar"><div class="grow">${barrePeriode()}</div>
     <button class="btn noprint" id="exp">Exporter (CSV)</button><button class="btn noprint" onclick="window.print()">Imprimer le bilan</button></div>
   <div class="only-print"><h1 style="margin:0">Bilan matériel AUNL · ${esc(perLib())}</h1><div>Édité le ${dateFr(new Date())}</div></div>
-  ${!Number(d.taux) ? `<div class="warn noprint">Taux horaire de main-d'œuvre non défini : le temps de réparation n'est pas encore converti en euros. ${peut('commission') ? '<a href="#reglages">Le fixer dans Réglages</a>' : ''}</div>` : ''}
   <div class="kpis">
-    <div class="card kpi"><span class="l">Coût des réparations · ${esc(perLib())}</span><span class="v">${eur(total)}</span>
-      <span class="d">${eur(d.pieces)} de pièces + ${eur(d.main_oeuvre)} de main-d'œuvre (${nf(d.heures, 1)} h)${Number(d.entretien) ? ' + ' + eur(d.entretien) + ' d\'entretien' : ''}</span></div>
-    <div class="card kpi"><span class="l">Jours d'immobilisation cumulés</span><span class="v">${nf(d.immo_j)} j</span><span class="d">sur ${nf(d.immo_bateaux)} bateau${d.immo_bateaux > 1 ? 'x' : ''}</span></div>
-    <div class="card kpi"><span class="l">Délai moyen de réparation</span><span class="v">${d.delai_moyen_j == null ? '—' : nf(d.delai_moyen_j) + ' j'}</span><span class="d">${nf(d.nb_reparations)} réparation${d.nb_reparations > 1 ? 's' : ''} clôturée${d.nb_reparations > 1 ? 's' : ''} · ${nf(d.sorties)} sorties</span></div>
+    <div class="card kpi"><span class="l">Jours d'immobilisation · ${esc(perLib())}</span><span class="v">${nf(d.immo_j)} j</span><span class="d">cumulés sur ${nf(d.immo_bateaux)} bateau${d.immo_bateaux > 1 ? 'x' : ''}</span></div>
+    <div class="card kpi"><span class="l">Durée moyenne d'immobilisation</span><span class="v">${d.duree_moy_j == null ? '—' : nf(d.duree_moy_j, d.duree_moy_j % 1 ? 1 : 0) + ' j'}</span><span class="d">du blocage au déblocage · ${nf(d.nb_debloques)} bateau${d.nb_debloques > 1 ? 'x' : ''} débloqué${d.nb_debloques > 1 ? 's' : ''}</span></div>
     <div class="card kpi ${d.immobilises.length ? 'alert' : ''}"><span class="l">Immobilisés aujourd'hui</span><span class="v">${d.immobilises.length}</span>
-      <span class="d">${d.immobilises.length ? d.immobilises.map(b => `<a href="#bateau/${b.id}" style="color:inherit">${esc(b.nom)}</a>`).join(' · ') : 'Tout le parc est disponible'}${d.ouverts ? ' · ' + d.ouverts + ' signalement' + (d.ouverts > 1 ? 's' : '') + ' ouvert' + (d.ouverts > 1 ? 's' : '') : ''}</span></div>
+      <span class="d">${d.immobilises.length ? d.immobilises.map(b => `<a href="#bateau/${b.id}" style="color:inherit">${esc(b.nom)}</a> (${b.jours} j)`).join(' · ') : 'Tout le parc est disponible'}</span></div>
+    <div class="card kpi"><span class="l">Signalements à traiter</span><span class="v">${nf(d.ouverts)}</span><span class="d">${nf(d.sorties)} sorties sur la période</span></div>
   </div>
   <div class="cols">
     <section class="card wide"><div class="bar" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Réparations</h2>
       ${peut('encadrant') ? '<button class="btn sm noprint" id="nsig">+ Signaler un problème</button>' : ''}</div>
       ${tableReparations(d.reparations)}</section>
     <aside class="side">
-      <section class="card"><h2>Bateaux qui coûtent le plus</h2>
-        ${d.top.length ? d.top.map(t => `<div class="topb" data-b="${t.id}"><div class="row"><span class="b">${esc(t.nom)}</span><span>${eur(t.cout)} · ${nf(t.immo_j)} j</span></div>
-          <div class="track"><div style="width:${Math.max(2, Math.round(Number(t.cout) / maxTop * 100))}%"></div></div></div>`).join('') : '<div class="empty">Aucune dépense sur la période</div>'}
+      <section class="card"><h2>Bateaux les plus immobilisés</h2>
+        ${d.top.length ? d.top.map(t => `<div class="topb" data-b="${t.id}"><div class="row"><span class="b">${esc(t.nom)} <span class="mute" style="font-weight:500">${esc(t.type)}</span></span><span>${nf(t.immo_j)} j${t.periodes > 1 ? ' · ' + t.periodes + ' fois' : ''}</span></div>
+          <div class="track"><div style="width:${Math.max(2, Math.round(Number(t.immo_j) / maxTop * 100))}%"></div></div></div>`).join('') : '<div class="empty">Aucune immobilisation sur la période</div>'}
       </section>
-      ${peut('commission') ? `<section class="card noprint"><h2>Taux horaire</h2>
-        <label class="f">Main-d'œuvre (€/h)<input type="text" inputmode="decimal" id="taux" value="${d.taux ? esc(d.taux) : ''}" placeholder="à fixer avec le bureau"></label>
-        <div class="small mute" style="margin-top:6px">Sert à convertir le temps de réparation en euros.</div></section>` : ''}
     </aside>
   </div>`);
   brancherPeriode(vueTableau);
   brancherReparations(vueTableau);
   document.querySelectorAll('.topb').forEach(e => e.onclick = () => location.hash = '#bateau/' + e.dataset.b);
   const nb = $('#nsig'); if (nb) nb.onclick = () => editeurSignalement(null, null, vueTableau);
-  const tx = $('#taux'); if (tx) tx.onchange = async () => {
-    const n = num(tx.value); if (tx.value.trim() && n == null) return toast('Nombre attendu', true);
-    if (await act('pilotage_reglage_enregistrer', { p_cle: 'taux_horaire_main_oeuvre', p_valeur: n }, 'Taux horaire enregistré')) vueTableau();
-  };
-  $('#exp').onclick = () => csv('bilan-reparations-' + PER.debut + '-' + PER.fin + '.csv', [
-    ['Signalé le', 'Bateau', 'Problème', 'Statut', 'Bloquant', 'Immobilisé (j)', 'Pièces (€)', 'Temps (h)', 'Coût total (€)', 'Réparé le', 'Intervenant'],
-    ...d.reparations.map(g => [dateFr(g.cree_le), g.bateau, g.description, (SIG[g.statut] || [g.statut])[0], g.bloquant ? 'oui' : 'non', g.immo_j ?? '', g.cout_pieces ?? '', g.temps_h ?? '', g.cout ?? '', g.repare_le ? dateFr(g.repare_le) : '', g.intervenant || ''])
+  $('#exp').onclick = () => csv('bilan-materiel-' + PER.debut + '-' + PER.fin + '.csv', [
+    ['Signalé le', 'Bateau', 'Problème', 'Statut', 'Bloquant', 'Immobilisé (j)', 'Débloqué le', 'Intervenant', 'Note'],
+    ...d.reparations.map(g => [dateFr(g.cree_le), g.bateau, g.description, (SIG[g.statut] || [g.statut])[0], g.bloquant ? 'oui' : 'non', g.immo_j ?? '', g.remis_en_service_le ? dateFr(g.remis_en_service_le) : (g.repare_le ? dateFr(g.repare_le) : ''), g.intervenant || '', g.note || ''])
   ]);
 }
 
 function tableReparations(list, sansBateau) {
   if (!list.length) return '<div class="empty">Aucun signalement</div>';
   return `<div class="scroll"><table class="rt" style="min-width:${sansBateau ? 640 : 780}px"><thead><tr>
-    <th>Signalé le</th>${sansBateau ? '' : '<th>Bateau</th>'}<th>Problème</th><th>Statut</th><th class="r">Immobilisé</th><th class="r">Pièces</th><th class="r">Temps</th><th class="r">Coût total</th></tr></thead><tbody>
+    <th>Signalé le</th>${sansBateau ? '' : '<th>Bateau</th>'}<th>Problème</th><th>Statut</th><th class="r">Immobilisé</th><th>Réparé le</th></tr></thead><tbody>
     ${list.map(g => `<tr class="click" data-sig="${g.id}">
       <td class="${sansBateau ? 't' : 'hm'}" data-l="Signalé le">${dCourt(g.cree_le)}</td>${sansBateau ? '' : `<td class="b t">${esc(g.bateau)} <span class="small mute om" style="font-weight:400">· ${dCourt(g.cree_le)}</span></td>`}
       <td class="blk">${esc(g.description)}${g.cree_par ? `<div class="small mute">par ${esc(g.cree_par)}</div>` : g.depuis_sortie ? '<div class="small mute">au retour de sortie</div>' : '<div class="small mute">depuis la tablette</div>'}</td>
       <td data-l="Statut">${badgeSig(g)}</td><td class="r ${g.immo_j == null ? 'hm' : ''}" data-l="Immobilisé">${g.immo_j == null ? '—' : g.immo_j + ' j'}</td>
-      <td class="r ${g.cout_pieces == null ? 'hm' : ''}" data-l="Pièces">${eur(g.cout_pieces)}</td><td class="r ${g.temps_h == null ? 'hm' : ''}" data-l="Temps">${g.temps_h == null ? '—' : nf(g.temps_h, 1) + ' h'}</td><td class="r b ${g.cout == null ? 'hm' : ''}" data-l="Coût total">${eur(g.cout)}</td></tr>`).join('')}
+      <td class="${g.repare_le ? '' : 'hm'}" data-l="Réparé le">${g.repare_le ? dCourt(g.repare_le) : '—'}${g.intervenant ? `<div class="small mute">${esc(g.intervenant)}</div>` : ''}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 let SIGS_COURANTS = [];
@@ -395,7 +385,6 @@ function brancherReparations(apres, list) {
 
 // ───────── éditeur de signalement / réparation ─────────
 async function editeurSignalement(g, bateauId, apres) {
-  const taux = C.tableau ? Number(C.tableau.taux) : (C.reglages ? Number(C.reglages.taux) : 0);
   if (!g) {
     if (!C.parc) { try { C.parc = await rpc('pilotage_parc'); } catch (e) { return toast(e.message, true); } }
     const opts = C.parc.filter(b => b.statut !== 'inactif').map(b => `<option value="${b.id}" ${b.id === bateauId ? 'selected' : ''}>${esc(b.nom)} (${esc(b.type)})</option>`).join('');
@@ -418,8 +407,6 @@ async function editeurSignalement(g, bateauId, apres) {
     <div class="grid2">
       <label class="f">Statut<select name="statut" ${ro ? 'disabled' : ''}>${Object.entries(SIG).map(([k, [l]]) => `<option value="${k}" ${k === g.statut ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="f">Réparé le<input type="date" name="repare_le" value="${g.repare_le ? iso(g.repare_le) : ''}" ${ro ? 'disabled' : ''}></label>
-      <label class="f">Pièces (€)<input type="text" inputmode="decimal" name="cout_pieces" value="${g.cout_pieces ?? ''}" ${ro ? 'disabled' : ''}></label>
-      <label class="f">Temps de réparation (h)<input type="text" inputmode="decimal" name="temps_h" value="${g.temps_h ?? ''}" ${ro ? 'disabled' : ''}></label>
       <label class="f">Intervenant<input type="text" name="intervenant" value="${esc(g.intervenant || '')}" placeholder="ex. Erik" ${ro ? 'disabled' : ''}></label>
     </div>
     <label class="cb"><input type="checkbox" name="bloquant" ${g.bloquant ? 'checked' : ''} ${ro ? 'disabled' : ''}> Bloquant (le bateau ne peut pas sortir)</label>
@@ -429,19 +416,13 @@ async function editeurSignalement(g, bateauId, apres) {
     <div class="acts">${ro ? '' : '<button class="btn d" id="sup" style="margin-right:auto">Supprimer</button>'}<a class="btn" href="#bateau/${g.bateau_id}" data-close>Voir le bateau</a><button class="btn" data-close>Fermer</button>
       ${ro ? '' : `<button class="btn p" id="ok">Enregistrer</button>${g.statut !== 'repare' || g.bloquant ? '<button class="btn g" id="rep">Réparé · remettre en service</button>' : ''}`}</div>`,
     (m, fermer) => {
-      const maj = () => {
-        const p = num(val(m, 'cout_pieces')), h = num(val(m, 'temps_h'));
-        const t = (p || 0) + (h || 0) * taux;
-        const immo = g.bloquant ? Math.round(((g.repare_le ? new Date(g.repare_le) : new Date()) - new Date(g.cree_le)) / 864e5) : null;
-        m.querySelector('#calc').innerHTML = `<b>Coût total calculé : ${p == null && h == null ? '—' : eur(Math.round(t * 100) / 100)}</b>
-          ${eur(p || 0)} + ${nf(h || 0, 1)} h × ${taux ? eur(taux) + '/h' : '<span style="color:var(--orgtx)">taux non défini</span>'}${immo != null ? ' · immobilisation : ' + immo + ' j' : ''}`;
-      };
-      m.querySelectorAll('input').forEach(i => i.oninput = maj); maj();
+      m.querySelector('#calc').innerHTML = g.bloquant
+        ? `<b>Immobilisation : ${g.immo_j ?? 0} j</b>du blocage (${dateFr(g.cree_le)}) ${g.remis_en_service_le ? 'au déblocage (' + dateFr(g.remis_en_service_le) + ')' : "à aujourd'hui"}`
+        : 'Signalement non bloquant : le bateau reste disponible.';
       const sauver = async remettre => {
         const data = { id: g.id, description: val(m, 'description'), statut: remettre ? 'repare' : val(m, 'statut'), bloquant: val(m, 'bloquant'),
-          cout_pieces: val(m, 'cout_pieces'), temps_h: val(m, 'temps_h'), intervenant: val(m, 'intervenant'), note: val(m, 'note'),
+          intervenant: val(m, 'intervenant'), note: val(m, 'note'),
           repare_le: val(m, 'repare_le') || (remettre ? auj() : ''), remettre_en_service: !!remettre };
-        if ((data.cout_pieces && num(data.cout_pieces) == null) || (data.temps_h && num(data.temps_h) == null)) return toast('Montant ou temps invalide', true);
         const r = await act('pilotage_signalement_enregistrer', { p_data: data }, remettre ? 'Réparation clôturée, bateau remis en service' : 'Enregistré');
         if (r) { fermer(); C.parc = null; apres && apres(); }
       };
@@ -588,15 +569,15 @@ async function vueBateau(id) {
   ${b.statut_motif && b.statut !== 'en_service' ? `<div class="warn">${(STATUTS[b.statut] || [b.statut])[0]} depuis le ${dateFr(b.statut_depuis)} : ${esc(b.statut_motif)}</div>` : ''}
   <div class="kpis">
     <div class="card kpi"><span class="l">Sorties cette saison</span><span class="v">${nf(b.sorties_saison)}</span><span class="d">${nf(b.heures_saison)} h sur l'eau · dernière : ${b.derniere_sortie ? dateFr(b.derniere_sortie) : '—'}</span></div>
-    <div class="card kpi"><span class="l">Coût des réparations (total)</span><span class="v">${eur(b.cout_total)}</span><span class="d">pièces + main-d'œuvre + entretien</span></div>
-    <div class="card kpi"><span class="l">Jours d'immobilisation (total)</span><span class="v">${nf(b.immo_total_j)} j</span><span class="d">${b.immobilisations.length} période${b.immobilisations.length > 1 ? 's' : ''}</span></div>
+    <div class="card kpi ${b.statut === 'hs' || b.statut === 'atelier' ? 'alert' : ''}"><span class="l">Immobilisation cette saison</span><span class="v">${nf(b.immo_saison_j)} j</span><span class="d">${b.statut === 'hs' || b.statut === 'atelier' ? 'immobilisé depuis le ' + dateFr(b.statut_depuis) : 'disponible'}</span></div>
+    <div class="card kpi"><span class="l">Immobilisation (total)</span><span class="v">${nf(b.immo_total_j)} j</span><span class="d">${b.immobilisations.length} période${b.immobilisations.length > 1 ? 's' : ''}</span></div>
     <div class="card kpi ${ouverts ? 'alert' : ''}"><span class="l">Signalements ouverts</span><span class="v">${ouverts}</span><span class="d">${b.signalements.length} au total</span></div>
   </div>
   <div class="cols">
     <div class="wide" style="display:flex;flex-direction:column;gap:22px">
       <section class="card"><h2>Réparations et signalements</h2>${tableReparations(b.signalements, true)}</section>
       <section class="card"><div class="bar" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Carnet du bateau</h2><button class="btn sm" id="carnet">+ Ajouter une note</button></div>
-        ${b.carnet.length ? `<div class="timeline">${b.carnet.map(c => `<div class="it"><span class="dt">${dateFr(c.date)}</span><span style="flex:1"><span class="badge b-gr">${esc(c.type)}</span> ${esc(c.texte)}${c.cout != null ? ` · <b>${eur(c.cout)}</b>` : ''}</span>
+        ${b.carnet.length ? `<div class="timeline">${b.carnet.map(c => `<div class="it"><span class="dt">${dateFr(c.date)}</span><span style="flex:1"><span class="badge b-gr">${esc(c.type)}</span> ${esc(c.texte)}</span>
           ${peut('commission') && c.type !== 'statut' ? `<button class="btn sm d" data-del="${c.id}" title="Supprimer">✕</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">Rien pour l\'instant</div>'}
       </section>
     </div>
@@ -618,7 +599,9 @@ async function vueBateau(id) {
         ${b.valeur_remplacement != null || b.valeur_venale != null || b.valeur_achat != null ? `<dt>Valeurs</dt><dd>${[b.valeur_achat != null && 'achat ' + eur(b.valeur_achat), b.valeur_remplacement != null && 'remplacement ' + eur(b.valeur_remplacement), b.valeur_venale != null && 'vénale ' + eur(b.valeur_venale)].filter(Boolean).join(' · ')}</dd>` : ''}
         ${b.commentaire ? `<dt>Note</dt><dd style="font-weight:500">${esc(b.commentaire)}</dd>` : ''}</dl></section>
       <section class="card"><h2>Immobilisations</h2>
-        ${b.immobilisations.length ? `<div class="timeline">${b.immobilisations.map(i => `<div class="it"><span class="dt">${dCourt(i.debut)}</span><span style="flex:1">${i.statut === 'hs' ? 'Hors service' : "À l'atelier"} · <b>${i.jours} j</b>${i.fin ? '' : ' <span class="badge b-hs">en cours</span>'}${i.motif ? `<div class="small mute">${esc(i.motif)}</div>` : ''}</span></div>`).join('')}</div>` : '<div class="empty">Aucune</div>'}
+        ${b.immobilisations.length ? `<div class="timeline">${b.immobilisations.map(i => `<div class="it"><span style="flex:1"><b>${i.jours} j</b> · ${i.statut === 'hs' ? 'hors service' : "à l'atelier"}${i.fin ? '' : ' <span class="badge b-hs">en cours</span>'}
+          <div class="small mute">bloqué le ${dateFr(i.debut)}${i.fin ? ' · débloqué le ' + dateFr(i.fin) : ''}</div>${i.motif ? `<div class="small mute">${esc(i.motif)}</div>` : ''}</span>
+          ${peut('commission') ? `<button class="btn sm" data-imm="${i.id}" title="Corriger les dates">Dates</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">Aucune</div>'}
       </section>
     </aside>
   </div>`);
@@ -627,6 +610,17 @@ async function vueBateau(id) {
   $('#stat').onclick = () => changerStatut(b, () => vueBateau(id));
   $('#carnet').onclick = () => ajouterCarnet(b, () => vueBateau(id));
   const mod = $('#mod'); if (mod) mod.onclick = () => editeurBateau(b);
+  document.querySelectorAll('[data-imm]').forEach(x => x.onclick = () => {
+    const i = b.immobilisations.find(v => v.id === x.dataset.imm);
+    modal(`<h3>Période d'immobilisation · ${esc(b.nom)}</h3>
+      <div class="small mute">La durée est calculée entre la date de blocage et la date de déblocage. Corrigez-les si le bateau a été bloqué ou débloqué en retard dans l'appli.</div>
+      <div class="grid2"><label class="f">Bloqué le<input type="date" name="debut" value="${iso(i.debut)}"></label>
+        <label class="f">Débloqué le${i.fin ? '' : ' (en cours)'}<input type="date" name="fin" value="${i.fin ? iso(i.fin) : ''}" ${i.fin ? '' : 'disabled'}></label></div>
+      <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Enregistrer</button></div>`,
+      (m, fermer) => m.querySelector('#ok').onclick = async () => {
+        if (await act('pilotage_immobilisation_modifier', { p_id: i.id, p_debut: val(m, 'debut') || null, p_fin: i.fin ? (val(m, 'fin') || null) : null }, 'Dates corrigées')) { fermer(); vueBateau(id); }
+      });
+  });
   const rg = $('#rang'); if (rg) rg.onclick = () => editeurRangement(b, () => vueBateau(id));
   const sup = $('#sup'); if (sup) sup.onclick = () => supprimerBateau(b);
   document.querySelectorAll('[data-del]').forEach(x => x.onclick = async () => {
@@ -655,12 +649,11 @@ function ajouterCarnet(b, apres) {
   modal(`<h3>Carnet de ${esc(b.nom)}</h3>
     <div class="grid2"><label class="f">Type<select name="type"><option value="note">Note</option><option value="entretien">Entretien</option><option value="reglage">Réglage</option><option value="reparation">Réparation</option></select></label>
       <label class="f">Date<input type="date" name="date" value="${auj()}"></label>
-      ${peut('commission') ? '<label class="f">Coût (€, facultatif)<input type="text" inputmode="decimal" name="cout"></label>' : ''}</div>
+</div>
     <label class="f">Texte<textarea name="texte" placeholder="ex. réglage des portants à 160 cm, changement des lacets…"></textarea></label>
     <div class="acts"><button class="btn" data-close>Annuler</button><button class="btn p" id="ok">Ajouter</button></div>`,
     (m, fermer) => m.querySelector('#ok').onclick = async () => {
-      const cout = val(m, 'cout'); if (cout && num(cout) == null) return toast('Coût invalide', true);
-      if (await act('pilotage_carnet_ajouter', { p_bateau: b.id, p_type: val(m, 'type'), p_texte: val(m, 'texte'), p_cout: cout ? num(cout) : null, p_date: val(m, 'date') || null }, 'Ajouté au carnet')) { fermer(); apres(); }
+      if (await act('pilotage_carnet_ajouter', { p_bateau: b.id, p_type: val(m, 'type'), p_texte: val(m, 'texte'), p_cout: null, p_date: val(m, 'date') || null }, 'Ajouté au carnet')) { fermer(); apres(); }
     });
 }
 
@@ -892,10 +885,6 @@ async function vueReglages() {
   const lien = g.cle_tablette ? TABLETTE_URL + '#cle=' + g.cle_tablette : '';
   setMain(`
   <div class="cols"><div class="wide" style="display:flex;flex-direction:column;gap:22px">
-    <section class="card"><h2>Suivi des réparations</h2>
-      <div class="grid2"><label class="f">Taux horaire main-d'œuvre (€/h)<input type="text" inputmode="decimal" data-r="taux_horaire_main_oeuvre" data-num value="${v(g.taux)}" ${com ? '' : 'disabled'} placeholder="à fixer avec le bureau"></label></div>
-      <div class="small mute" style="margin-top:6px">Le temps de réparation (Erik ou bénévoles) est converti en euros avec ce taux dans le tableau de bord.</div></section>
-
     <section class="card"><div class="bar" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Racks à pelles</h2>${com ? '<button class="btn sm" id="nrack">+ Ajouter un rack</button>' : ''}</div>
       <table><thead><tr><th>Code</th><th>Description</th><th></th></tr></thead><tbody>
       ${g.racks.map(r => `<tr><td class="b">${esc(r.code)}</td><td>${esc(r.description)}</td><td class="r">${com ? `<button class="btn sm" data-rk="${esc(r.code)}">Modifier</button> <button class="btn sm d" data-rkd="${esc(r.code)}">✕</button>` : ''}</td></tr>`).join('')}
