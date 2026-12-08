@@ -370,7 +370,7 @@ function tableReparations(list, sansBateau) {
     <th>Signalé le</th>${sansBateau ? '' : '<th>Bateau</th>'}<th>Problème</th><th>Statut</th><th class="r">Immobilisé</th><th>Réparé le</th></tr></thead><tbody>
     ${list.map(g => `<tr class="click" data-sig="${g.id}">
       <td class="${sansBateau ? 't' : 'hm'}" data-l="Signalé le">${dCourt(g.cree_le)}</td>${sansBateau ? '' : `<td class="b t">${esc(g.bateau)} <span class="small mute om" style="font-weight:400">· ${dCourt(g.cree_le)}</span></td>`}
-      <td class="blk">${esc(g.description)}${g.cree_par ? `<div class="small mute">par ${esc(g.cree_par)}</div>` : g.depuis_sortie ? '<div class="small mute">au retour de sortie</div>' : '<div class="small mute">depuis la tablette</div>'}</td>
+      <td class="blk">${esc(g.description)}${g.photo ? ' <span title="Photo jointe">📷</span>' : ''}${g.cree_par ? `<div class="small mute">par ${esc(g.cree_par)}</div>` : g.depuis_sortie ? '<div class="small mute">au retour de sortie</div>' : '<div class="small mute">depuis la tablette</div>'}</td>
       <td data-l="Statut">${badgeSig(g)}</td><td class="r ${g.immo_j == null ? 'hm' : ''}" data-l="Immobilisé">${g.immo_j == null ? '—' : g.immo_j + ' j'}</td>
       <td class="${g.repare_le ? '' : 'hm'}" data-l="Réparé le">${g.repare_le ? dCourt(g.repare_le) : '—'}${g.intervenant ? `<div class="small mute">${esc(g.intervenant)}</div>` : ''}</td></tr>`).join('')}
   </tbody></table></div>`;
@@ -404,6 +404,7 @@ async function editeurSignalement(g, bateauId, apres) {
   modal(`<h3>${esc(g.bateau)} · ${badgeSig(g)}</h3>
     <div class="mute small">Signalé le ${dateFr(g.cree_le)} à ${heure(g.cree_le)}${g.cree_par ? ' par ' + esc(g.cree_par) : g.depuis_sortie ? ' au retour de sortie' : ' depuis la tablette'}</div>
     <label class="f">Problème<textarea name="description" ${ro ? 'disabled' : ''}>${esc(g.description)}</textarea></label>
+    ${g.photo ? '<div id="sphoto" class="mute small">Chargement de la photo…</div>' : ''}
     <div class="grid2">
       <label class="f">Statut<select name="statut" ${ro ? 'disabled' : ''}>${Object.entries(SIG).map(([k, [l]]) => `<option value="${k}" ${k === g.statut ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="f">Réparé le<input type="date" name="repare_le" value="${g.repare_le ? iso(g.repare_le) : ''}" ${ro ? 'disabled' : ''}></label>
@@ -419,6 +420,11 @@ async function editeurSignalement(g, bateauId, apres) {
       m.querySelector('#calc').innerHTML = g.bloquant
         ? `<b>Immobilisation : ${g.immo_j ?? 0} j</b>du blocage (${dateFr(g.cree_le)}) ${g.remis_en_service_le ? 'au déblocage (' + dateFr(g.remis_en_service_le) + ')' : "à aujourd'hui"}`
         : 'Signalement non bloquant : le bateau reste disponible.';
+      const ph = m.querySelector('#sphoto');
+      if (ph) rpc('pilotage_signalement_photo', { p_id: g.id }).then(d => {
+        ph.innerHTML = d ? `<img src="${d}" alt="Photo du problème" title="Toucher pour agrandir" style="display:block;width:100%;max-height:320px;object-fit:contain;border-radius:10px;border:2px solid var(--line);background:#F9FAFB;cursor:zoom-in">` : '';
+        const im = ph.querySelector('img'); if (im) im.onclick = () => { im.style.maxHeight = im.style.maxHeight === 'none' ? '320px' : 'none'; };
+      }).catch(e => { ph.textContent = 'Photo indisponible : ' + e.message; });
       const sauver = async remettre => {
         const data = { id: g.id, description: val(m, 'description'), statut: remettre ? 'repare' : val(m, 'statut'), bloquant: val(m, 'bloquant'),
           intervenant: val(m, 'intervenant'), note: val(m, 'note'),

@@ -36,6 +36,15 @@ Adresse : https://aunl-outils.vercel.app/pilotage/
 - Base : `sql/05_pilotage.sql` (tables `acces`, `sessions_pilotage`, `immobilisations`, fonctions `pilotage_*`). Les périodes d'immobilisation sont ouvertes et fermées automatiquement à chaque changement de statut d'un bateau (déclencheur `bateau_statut`).
 - Premier compte admin : voir la dernière ligne commentée de `05_pilotage.sql`.
 
+## App « Signaler » (encadrants, téléphone)
+
+Adresse : https://aunl-outils.vercel.app/signaler/ — à installer sur l'écran d'accueil (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application).
+
+- Mêmes comptes et même session que le site de pilotage (rôle encadrant suffisant).
+- Écrans : **Signaler** (recherche du bateau, zone, description, bloquant, photo), **État du parc** (bateaux bloqués / atelier / sur l'eau / disponibles, problèmes en cours), **Mes envois** (10 derniers signalements et leur statut).
+- Les photos sont réduites dans le téléphone (JPEG 1280 px) et stockées en base (`signalement_photos`), visibles dans l'éditeur de réparation du pilotage.
+- Base : `sql/10_photos_signalement.sql`. Chaque signalement déclenche l'alerte WhatsApp « matériel » existante.
+
 ## Alertes WhatsApp
 
 - Service : CallMeBot (gratuit, usage personnel). Chaque destinataire active le bot depuis son téléphone et reçoit une clé, saisie dans Réglages › Alertes WhatsApp (numéro + clé, bouton de test, journal des 30 dernières alertes).

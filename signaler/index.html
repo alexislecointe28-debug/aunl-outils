@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12284C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Signaler AUNL">
+<title>Signaler · AUNL</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--navy:#12284C;--bg:#F3F4F6;--line:#D1D5DB;--line2:#E5E7EB;--txt:#111827;--mute:#4B5563;--red:#DC2626;--redbg:#FEE2E2;--redtx:#7F1D1D;--org:#C2410C;--orgbg:#FFF4E5;--orgtx:#9A3412;--grn:#15803D;--grnbg:#E6F4EA;--grntx:#14532D;--blubg:#E0E7FF;--blutx:#1E3A8A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--txt);font-size:16px}
+button,input,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:10}
+header .t{font-size:19px;font-weight:800}
+header .s{font-size:13px;color:#C7D2FE}
+.hbtn{height:36px;padding:0 12px;border-radius:9px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px}
+h2{margin:0 0 10px;font-size:18px}
+.mute{color:var(--mute)}.small{font-size:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+input[type=text],input[type=password],input[type=search],textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--txt)}
+input:focus,textarea:focus{outline:none;border-color:var(--navy)}
+textarea{min-height:96px;resize:vertical}
+.btn{height:52px;border-radius:12px;border:none;background:var(--navy);color:#fff;font-weight:700;font-size:17px;padding:0 18px;width:100%}
+.btn:disabled{opacity:.5}
+.btn.sec{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.sm{height:40px;font-size:15px;width:auto}
+.btn.red{background:var(--red)}
+.liste{display:flex;flex-direction:column}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line2);background:none;border-left:none;border-right:none;border-top:none;text-align:left;width:100%;color:var(--txt)}
+.ligne:last-child{border-bottom:none}
+.ligne .n{font-weight:700;font-size:16px}
+.ligne .d{font-size:13px;color:var(--mute);margin-top:2px}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--grnbg);color:var(--grntx)}.b-hs{background:var(--redbg);color:var(--redtx)}.b-at{background:var(--orgbg);color:var(--orgtx)}.b-bl{background:var(--blubg);color:var(--blutx)}.b-gr{background:#F3F4F6;color:#374151}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:#374151}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.choisi{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--blubg);border:2px solid var(--navy);border-radius:12px;padding:12px}
+.choisi .n{font-weight:800;font-size:18px;color:var(--navy)}
+.bascule{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;width:100%;text-align:left;color:var(--txt)}
+.bascule .sw{flex:none;width:52px;height:30px;border-radius:999px;background:#D1D5DB;position:relative;transition:.15s}
+.bascule .sw:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.bascule.on{border-color:var(--red);background:var(--redbg)}
+.bascule.on .sw{background:var(--red)}.bascule.on .sw:after{left:25px}
+.photo{position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
+.photo img{display:block;width:100%;max-height:320px;object-fit:cover}
+.photo button{position:absolute;top:8px;right:8px}
+.alerte{background:var(--orgbg);border:2px solid var(--org);border-radius:12px;padding:12px;color:var(--orgtx);font-size:14px}
+.alerte ul{margin:6px 0 0;padding-left:18px}
+.ok-ecran{text-align:center;padding:26px 14px}
+.ok-ecran .rond{width:76px;height:76px;border-radius:50%;background:var(--grnbg);color:var(--grn);font-size:42px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-weight:800}
+nav.bas{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.bas button{flex:1;height:62px;border:none;background:none;font-weight:700;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.bas button .i{font-size:21px;line-height:1}
+nav.bas button.on{color:var(--navy)}
+nav.bas button.on .i{transform:scale(1.1)}
+.voile{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.feuille{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));background:#111827;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;display:none;z-index:30;max-width:92vw}
+#toast.e{background:var(--red)}
+.vide{padding:16px 4px;color:var(--mute);text-align:center}
+.installer{background:var(--blubg);border:2px solid #C7D2FE;border-radius:12px;padding:12px;font-size:14px;color:var(--blutx);display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="t">Signaler · AUNL</div><div class="s" id="qui"></div></div>
+  <button class="hbtn" id="deco" style="display:none">Déconnexion</button>
+</header>
+<main id="app"></main>
+<nav class="bas" id="nav" style="display:none">
+  <button data-v="signaler"><span class="i">⚠️</span>Signaler</button>
+  <button data-v="parc"><span class="i">🚣</span>État du parc</button>
+  <button data-v="envois"><span class="i">🗂️</span>Mes envois</button>
+</nav>
+<div id="toast"></div>
+<script>
+const SUPA_URL = 'https://oxztmqkucrioplkoxpml.supabase.co';
+const SUPA_KEY = 'sb_publishable_HCWb1x67m0hIt4ETptho5Q_HqZ7bzAn';
+const LS = 'aunl_pilotage';           // même session que le site de pilotage
+const ZONES = ['Coque', 'Portant', 'Dame', 'Siège / roulettes', 'Planche de pieds', 'Safran / barre', 'Aileron', 'Pelle', 'Autre'];
+
+let S = { jeton: null, nom: null, role: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+let PARC = null;
+let F = nouveauForm();
+let vue = 'signaler';
+let filtreParc = 'pb', rechParc = '';
+
+function nouveauForm() { return { bateau: null, q: '', desc: '', zone: null, bloquant: false, photo: null, existants: null, envoi: false, fini: null }; }
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sansAccent = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const quand = d => d ? new Date(d).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = err ? 'e' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 5000 : 2500);
+}
+
+async function rpc(fn, args = {}) {
+  let r;
+  try {
+    r = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST', headers: { apikey: SUPA_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify(fn === 'pilotage_connexion' ? args : { p_jeton: S.jeton, ...args })
+    });
+  } catch (e) {
+    throw new Error(navigator.onLine === false ? 'Pas de connexion internet : rien n\'a été envoyé, réessayez.' : 'Le serveur n\'a pas pu être joint : réessayez dans un instant.');
+  }
+  const txt = await r.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+  if (!r.ok) {
+    const m = (data && data.message) || 'Erreur ' + r.status;
+    if (/Session expirée/.test(m)) { deconnecter(true); }
+    throw new Error(m);
+  }
+  return data;
+}
+
+// ───────── statut d'un bateau ─────────
+function etat(b) {
+  if (b.statut === 'hs' || b.bloque) return ['Bloqué', 'b-hs'];
+  if (b.statut === 'atelier') return ['Atelier', 'b-at'];
+  if (b.sur_l_eau) return ["Sur l'eau", 'b-bl'];
+  if (b.statut === 'prete') return ['Prêté', 'b-gr'];
+  if (b.ouverts > 0) return [b.ouverts + ' à surveiller', 'b-at'];
+  return ['En service', 'b-ok'];
+}
+const badge = b => { const [l, c] = etat(b); return `<span class="badge ${c}">${esc(l)}</span>`; };
+const desc = b => [b.type, b.repere ? 'n° ' + b.repere : null, b.prive ? 'privé' : null].filter(Boolean).join(' · ');
+
+async function chargerParc(force) {
+  if (PARC && !force) return PARC;
+  PARC = (await rpc('pilotage_parc')).filter(b => b.statut !== 'inactif');
+  return PARC;
+}
+
+// ───────── connexion ─────────
+function ecranConnexion(msg) {
+  $('#nav').style.display = 'none'; $('#deco').style.display = 'none'; $('#qui').textContent = '';
+  $('#app').innerHTML = `
+    <div class="card">
+      <h2>Connexion</h2>
+      <p class="mute small" style="margin:0 0 12px">Le même nom et le même code que sur le site de pilotage. Demande-les à la commission matériel si tu n'en as pas.</p>
+      ${msg ? `<p class="small" style="color:var(--red);font-weight:600;margin:0 0 10px">${esc(msg)}</p>` : ''}
+      <form id="fc" style="display:flex;flex-direction:column;gap:12px">
+        <label class="f">Nom<input type="text" id="cn" autocomplete="username" autocapitalize="words" required></label>
+        <label class="f">Code<input type="password" id="cc" autocomplete="current-password" required></label>
+        <button class="btn" type="submit">Se connecter</button>
+      </form>
+    </div>`;
+  $('#fc').onsubmit = async e => {
+    e.preventDefault();
+    const b = e.target.querySelector('button'); b.disabled = true;
+    try {
+      const r = await rpc('pilotage_connexion', { p_nom: $('#cn').value, p_code: $('#cc').value });
+      if (r.erreur) { ecranConnexion(r.erreur); return; }
+      S = { jeton: r.jeton, nom: r.nom, role: r.role }; localStorage.setItem(LS, JSON.stringify(S));
+      demarrer();
+    } catch (err) { toast(err.message, true); b.disabled = false; }
+  };
+}
+
+function deconnecter(expire) {
+  if (S.jeton && !expire) rpc('pilotage_deconnexion').catch(() => {});
+  S = { jeton: null }; localStorage.removeItem(LS); PARC = null; F = nouveauForm();
+  ecranConnexion(expire ? 'Session expirée : reconnecte-toi.' : null);
+}
+
+function demarrer() {
+  $('#qui').textContent = S.nom || '';
+  $('#deco').style.display = ''; $('#nav').style.display = '';
+  aller(vue);
+}
+
+function aller(v) {
+  vue = v;
+  document.querySelectorAll('nav.bas button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0);
+  ({ signaler: vueSignaler, parc: vueParc, envois: vueEnvois })[v]();
+}
+
+// ───────── bandeau d'installation ─────────
+function bandeauInstall() {
+  const installe = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (installe || localStorage.getItem('aunl_signaler_install_vu')) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="installer" id="inst"><div><b>Installer l'app sur ton téléphone</b><br>${ios
+    ? 'Dans Safari : bouton Partager <b>⎙</b>, puis « Sur l\'écran d\'accueil ».'
+    : 'Dans Chrome : menu <b>⋮</b>, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».'}</div>
+    <button class="btn sec sm" id="instx" style="flex:none">OK</button></div>`;
+}
+function brancherInstall() {
+  const x = $('#instx'); if (x) x.onclick = () => { localStorage.setItem('aunl_signaler_install_vu', '1'); $('#inst').remove(); };
+}
+
+// ───────── écran Signaler ─────────
+async function vueSignaler() {
+  if (F.fini) return ecranEnvoye();
+  const app = $('#app');
+  if (!F.bateau) {
+    app.innerHTML = `${bandeauInstall()}
+      <div class="card">
+        <h2>Quel bateau ?</h2>
+        <input type="search" id="q" placeholder="Tape le nom ou le numéro" value="${esc(F.q)}" autocomplete="off">
+        <div class="liste" id="res" style="margin-top:8px"><div class="vide">Chargement…</div></div>
+      </div>`;
+    brancherInstall();
+    const q = $('#q');
+    q.oninput = () => { F.q = q.value; listerChoix(); };
+    try { await chargerParc(); listerChoix(); } catch (e) { $('#res').innerHTML = `<div class="vide">${esc(e.message)}</div>`; }
+    return;
+  }
+  const b = F.bateau;
+  app.innerHTML = `
+    <div class="choisi"><div><div class="n">${esc(b.nom)}</div><div class="small mute">${esc(desc(b))}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${badge(b)}<button class="btn sec sm" id="chg">Changer</button></div></div>
+    <div id="exist"></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Où ?</div>
+        <div class="chips" style="flex-wrap:wrap">${ZONES.map(z => `<button class="chip ${F.zone === z ? 'on' : ''}" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
+      <label class="f">Le problème<textarea id="desc" placeholder="Ex. : fissure sur le bordé tribord, au niveau du siège">${esc(F.desc)}</textarea></label>
+      <button class="bascule ${F.bloquant ? 'on' : ''}" id="bloq"><span class="sw"></span>
+        <span><b>Bateau inutilisable</b><br><span class="small">${F.bloquant ? 'Il sera bloqué sur la tablette jusqu\'à sa réparation.' : 'Activer pour le bloquer sur la tablette.'}</span></span></button>
+      <div id="ph"></div>
+    </div>
+    <button class="btn ${F.bloquant ? 'red' : ''}" id="env">${F.bloquant ? 'Envoyer et bloquer le bateau' : 'Envoyer le signalement'}</button>`;
+  $('#chg').onclick = () => { F.bateau = null; F.existants = null; vueSignaler(); };
+  document.querySelectorAll('[data-z]').forEach(c => c.onclick = () => { F.zone = F.zone === c.dataset.z ? null : c.dataset.z; F.desc = $('#desc').value; vueSignaler(); });
+  $('#desc').oninput = e => F.desc = e.target.value;
+  $('#bloq').onclick = () => { F.bloquant = !F.bloquant; F.desc = $('#desc').value; vueSignaler(); };
+  $('#env').onclick = envoyer;
+  zonePhoto();
+  afficherExistants();
+}
+
+function listerChoix() {
+  const q = sansAccent(F.q.trim());
+  let l = PARC || [];
+  if (q) l = l.filter(b => sansAccent(b.nom).split(/[\s.'-]+/).some(m => m.startsWith(q)) || sansAccent(b.nom).includes(q) || String(b.repere || '').toLowerCase().startsWith(q));
+  const res = $('#res'); if (!res) return;
+  if (!l.length) { res.innerHTML = '<div class="vide">Aucun bateau trouvé</div>'; return; }
+  res.innerHTML = l.slice(0, 40).map(b => `<button class="ligne" data-id="${b.id}"><div><div class="n">${esc(b.nom)}</div><div class="d">${esc(desc(b))}</div></div>${badge(b)}</button>`).join('')
+    + (l.length > 40 ? `<div class="vide small">… tape quelques lettres pour affiner</div>` : '');
+  res.querySelectorAll('[data-id]').forEach(x => x.onclick = () => choisir(x.dataset.id));
+}
+
+function choisir(id) {
+  F.bateau = PARC.find(b => b.id === id); F.existants = null;
+  aller('signaler');
+  rpc('pilotage_bateau', { p_id: id }).then(d => {
+    F.existants = (d.signalements || []).filter(g => g.statut === 'ouvert' || g.statut === 'en_cours');
+    afficherExistants();
+  }).catch(() => {});
+}
+
+function afficherExistants() {
+  const z = $('#exist'); if (!z || !F.existants || !F.existants.length) { if (z) z.innerHTML = ''; return; }
+  z.innerHTML = `<div class="alerte"><b>Déjà signalé sur ce bateau</b> : vérifie que ce n'est pas le même problème.
+    <ul>${F.existants.map(g => `<li>${esc(g.description)} <span class="small">(${esc(quand(g.cree_le))}${g.bloquant ? ', bloquant' : ''})</span></li>`).join('')}</ul></div>`;
+}
+
+function zonePhoto() {
+  const z = $('#ph'); if (!z) return;
+  if (F.photo) {
+    z.innerHTML = `<div class="photo"><img src="${F.photo}" alt="Photo du problème"><button class="btn sec sm" id="phx">Retirer</button></div>`;
+    $('#phx').onclick = () => { F.photo = null; zonePhoto(); };
+    return;
+  }
+  z.innerHTML = `<label class="btn sec" style="display:flex;align-items:center;justify-content:center;gap:8px">📷 Ajouter une photo
+    <input type="file" accept="image/*" id="phi" style="display:none"></label>`;
+  $('#phi').onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { F.photo = await reduire(f); zonePhoto(); } catch (err) { toast('Photo illisible : essaie une autre', true); }
+  };
+}
+
+// Réduction dans le téléphone : 1280 px max, JPEG
+function reduire(file, max = 1280, qualite = 0.72) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = qualite, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 1400000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      ok(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('image')); };
+    img.src = url;
+  });
+}
+
+async function envoyer() {
+  const texte = (F.desc || '').trim();
+  if (!texte) { toast('Décris le problème en quelques mots', true); $('#desc').focus(); return; }
+  if (F.envoi) return;
+  F.envoi = true;
+  const bt = $('#env'); bt.disabled = true; bt.textContent = 'Envoi…';
+  const description = F.zone && F.zone !== 'Autre' ? F.zone + ' : ' + texte : texte;
+  let id;
+  try {
+    id = await rpc('pilotage_signalement_enregistrer', { p_data: { bateau_id: F.bateau.id, description, bloquant: F.bloquant } });
+  } catch (e) {
+    F.envoi = false; bt.disabled = false; bt.textContent = 'Réessayer l\'envoi'; toast(e.message, true); return;
+  }
+  let photoOk = true;
+  if (F.photo) {
+    try { await rpc('pilotage_signalement_photo_ajouter', { p_id: id, p_data: F.photo }); }
+    catch (e) { photoOk = false; }
+  }
+  F.fini = { id, bateau: F.bateau.nom, bloquant: F.bloquant, photo: F.photo, photoOk };
+  F.envoi = false; PARC = null;
+  ecranEnvoye();
+}
+
+function ecranEnvoye() {
+  const r = F.fini;
+  $('#app').innerHTML = `
+    <div class="card ok-ecran">
+      <div class="rond">✓</div>
+      <h2>Signalement envoyé</h2>
+      <p class="mute">${esc(r.bateau)}${r.bloquant ? ' est maintenant <b>bloqué</b> sur la tablette.' : ' : la commission matériel est prévenue.'}</p>
+      ${r.photo && !r.photoOk ? `<div class="alerte" style="text-align:left;margin:12px 0">La photo n'est pas partie (connexion). Le signalement, lui, est bien enregistré.
+        <button class="btn sm" id="rep" style="margin-top:8px">Renvoyer la photo</button></div>` : ''}
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+        <button class="btn" id="nv">Signaler un autre problème</button>
+        <button class="btn sec" id="vp">Voir l'état du parc</button>
+      </div>
+    </div>`;
+  $('#nv').onclick = () => { F = nouveauForm(); vueSignaler(); };
+  $('#vp').onclick = () => { F = nouveauForm(); aller('parc'); };
+  const rep = $('#rep');
+  if (rep) rep.onclick = async () => {
+    rep.disabled = true;
+    try { await rpc('pilotage_signalement_photo_ajouter', { p_id: r.id, p_data: r.photo }); r.photoOk = true; toast('Photo envoyée'); ecranEnvoye(); }
+    catch (e) { rep.disabled = false; toast(e.message, true); }
+  };
+}
+
+// ───────── écran État du parc ─────────
+async function vueParc() {
+  const app = $('#app');
+  app.innerHTML = `
+    <div class="card">
+      <h2>État du parc</h2>
+      <input type="search" id="pq" placeholder="Chercher un bateau" value="${esc(rechParc)}" autocomplete="off">
+      <div class="chips" style="margin:10px 0 4px" id="pf"></div>
+      <div class="liste" id="pl"><div class="vide">Chargement…</div></div>
+    </div>
+    <button class="btn sec" id="rf">Actualiser</button>`;
+  $('#pq').oninput = e => { rechParc = e.target.value; listerParc(); };
+  $('#rf').onclick = async () => { try { await chargerParc(true); listerParc(); toast('À jour'); } catch (e) { toast(e.message, true); } };
+  try { await chargerParc(true); listerParc(); } catch (e) { $('#pl').innerHTML = `<div class="vide">${esc(e.message)}</div>`; }
+}
+
+function listerParc() {
+  const p = PARC || [];
+  const pb = b => b.statut === 'hs' || b.statut === 'atelier' || b.bloque || b.ouverts > 0;
+  const F_ = { pb: ['À problème', pb], eau: ["Sur l'eau", b => b.sur_l_eau], dispo: ['Disponibles', b => !pb(b) && !b.sur_l_eau && b.statut === 'en_service'], tous: ['Tous', () => true] };
+  $('#pf').innerHTML = Object.entries(F_).map(([k, [l, f]]) => `<button class="chip ${filtreParc === k ? 'on' : ''}" data-f="${k}">${l} (${p.filter(f).length})</button>`).join('');
+  document.querySelectorAll('[data-f]').forEach(c => c.onclick = () => { filtreParc = c.dataset.f; listerParc(); });
+  const q = sansAccent(rechParc.trim());
+  let l = p.filter(F_[filtreParc][1]);
+  if (q) l = l.filter(b => sansAccent(b.nom).includes(q) || String(b.repere || '').toLowerCase().startsWith(q) || sansAccent(b.type).startsWith(q));
+  const ordre = b => b.statut === 'hs' || b.bloque ? 0 : b.statut === 'atelier' ? 1 : b.ouverts > 0 ? 2 : 3;
+  l.sort((a, b) => ordre(a) - ordre(b) || a.nom.localeCompare(b.nom, 'fr'));
+  $('#pl').innerHTML = l.length ? l.map(b => `<button class="ligne" data-b="${b.id}"><div><div class="n">${esc(b.nom)}</div>
+      <div class="d">${esc(desc(b))}${b.motif && (b.statut === 'hs' || b.statut === 'atelier') ? ' · ' + esc(b.motif) : ''}</div></div>${badge(b)}</button>`).join('')
+    : `<div class="vide">${filtreParc === 'pb' ? 'Aucun bateau à problème 👍' : 'Aucun bateau'}</div>`;
+  document.querySelectorAll('[data-b]').forEach(x => x.onclick = () => ficheBateau(x.dataset.b));
+}
+
+async function ficheBateau(id) {
+  const b = PARC.find(x => x.id === id);
+  const v = document.createElement('div'); v.className = 'voile';
+  v.innerHTML = `<div class="feuille">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div><div style="font-weight:800;font-size:20px">${esc(b.nom)}</div><div class="small mute">${esc(desc(b))}</div></div>${badge(b)}</div>
+      ${b.motif && (b.statut === 'hs' || b.statut === 'atelier') ? `<div class="small"><b>Motif :</b> ${esc(b.motif)}</div>` : ''}
+      <div id="fs"><div class="vide">Chargement…</div></div>
+      <button class="btn" id="fsg">Signaler un problème sur ce bateau</button>
+      <button class="btn sec" id="ffm">Fermer</button></div>`;
+  document.body.appendChild(v);
+  const fermer = () => v.remove();
+  v.onclick = e => { if (e.target === v) fermer(); };
+  $('#ffm').onclick = fermer;
+  $('#fsg').onclick = () => { fermer(); F = nouveauForm(); choisir(id); };
+  try {
+    const d = await rpc('pilotage_bateau', { p_id: id });
+    const ouv = (d.signalements || []).filter(g => g.statut === 'ouvert' || g.statut === 'en_cours');
+    $('#fs').innerHTML = ouv.length
+      ? `<div style="font-weight:700;margin-bottom:4px">Problèmes en cours</div><div class="liste">${ouv.map(g => `<div class="ligne" style="display:block">
+          <div>${esc(g.description)}</div><div class="d">${esc(quand(g.cree_le))}${g.cree_par ? ' · ' + esc(g.cree_par) : ''}${g.bloquant ? ' · <b style="color:var(--red)">bloquant</b>' : ''}${g.statut === 'en_cours' ? ' · en réparation' : ''}${g.photo ? ' · 📷' : ''}</div></div>`).join('')}</div>`
+      : '<div class="small mute">Aucun problème en cours sur ce bateau.</div>';
+  } catch (e) { $('#fs').innerHTML = `<div class="vide">${esc(e.message)}</div>`; }
+}
+
+// ───────── écran Mes envois ─────────
+async function vueEnvois() {
+  $('#app').innerHTML = `<div class="card"><h2>Mes derniers signalements</h2><div class="liste" id="el"><div class="vide">Chargement…</div></div></div>`;
+  try {
+    const l = await rpc('pilotage_mes_signalements');
+    const st = { ouvert: ['À traiter', 'b-at'], en_cours: ['En réparation', 'b-bl'], repare: ['Réparé', 'b-ok'], annule: ['Annulé', 'b-gr'] };
+    $('#el').innerHTML = l.length ? l.map(g => { const [t, c] = st[g.statut] || [g.statut, 'b-gr'];
+      return `<div class="ligne"><div><div class="n">${esc(g.bateau)}</div><div class="d">${esc(g.description)}</div>
+        <div class="d">${esc(quand(g.cree_le))}${g.bloquant ? ' · bloquant' : ''}${g.photo ? ' · 📷' : ''}</div></div><span class="badge ${c}">${t}</span></div>`; }).join('')
+      : '<div class="vide">Tu n\'as encore rien signalé.</div>';
+  } catch (e) { $('#el').innerHTML = `<div class="vide">${esc(e.message)}</div>`; }
+}
+
+// ───────── démarrage ─────────
+document.querySelectorAll('nav.bas button').forEach(b => b.onclick = () => aller(b.dataset.v));
+$('#deco').onclick = () => { if (confirm('Se déconnecter ?')) deconnecter(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.jeton && vue === 'parc') vueParc(); });
+
+if (S.jeton) {
+  rpc('pilotage_moi').then(m => { S.nom = m.nom; S.role = m.role; localStorage.setItem(LS, JSON.stringify(S)); demarrer(); })
+    .catch(e => { if (S.jeton) { toast(e.message, true); demarrer(); } });
+} else ecranConnexion();
+</script>
+</body>
+</html>
