@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AUNL">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<title>AUNL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Fiche de bord claire, lisible en plein soleil sur l'eau : papier, encre, filets fins ; jaune bouée de ligne comme seul marquage. */
+  :root{
+    --paper:#F3F4F1;    /* fond */
+    --sheet:#FFFFFF;    /* panneaux */
+    --rule:#D6DAE0;     /* filets */
+    --ink:#121A24;      /* texte */
+    --dim:#5E6875;      /* texte secondaire */
+    --buoy:#F5C518;     /* jaune bouée : remplissages et surlignage uniquement */
+    --good:#1F8A57; --bad:#C8363B; /* sémantique */
+    --display:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+    --body:"Barlow",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;overscroll-behavior:none;}
+  body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  .hl{background:linear-gradient(transparent 52%,var(--buoy) 52%,var(--buoy) 92%,transparent 92%);}
+
+  /* barre haute */
+  header{display:flex;align-items:stretch;padding:0 12px 0 16px;background:var(--sheet);border-bottom:1px solid var(--rule);}
+  header .mark{display:flex;align-items:center;gap:7px;padding-right:10px;margin-right:2px;border-right:1px solid var(--rule);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;color:var(--ink);}
+  header .mark i{display:block;width:14px;height:14px;border-radius:50%;background:var(--buoy);box-shadow:inset 0 0 0 2px var(--ink);}
+  header button{flex:1 1 0;min-width:0;padding:16px 2px 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;border-bottom:3px solid transparent;background:none;color:var(--dim);font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.01em;text-transform:uppercase;}
+  header button.on{color:var(--ink);border-bottom-color:var(--ink);}
+  main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+  .view{display:none;flex:1;flex-direction:column;min-height:0;}
+  .view.on{display:flex;}
+
+  /* boutons */
+  .row{display:flex;gap:8px;padding:0 16px 14px;}
+  .btn{flex:1;min-width:0;white-space:nowrap;padding:15px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink);font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.01em;text-transform:uppercase;}
+  .btn.orange{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .btn.green{background:var(--good);border-color:var(--good);color:#fff;}
+  .btn.red{background:var(--sheet);border-color:var(--bad);color:var(--bad);}
+  .btn.small{flex:0 0 auto;padding:12px 14px;font-size:16px;}
+  .btn:active{transform:translateY(1px);filter:brightness(.95);}
+
+  /* CADENCE */
+  #tap{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:16px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);cursor:pointer;transition:background-color .06s;}
+  #tap::before,#tap::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--ink);}
+  #tap::before{top:-1px;left:-1px;border-right:0;border-bottom:0;}
+  #tap::after{bottom:-1px;right:-1px;border-left:0;border-top:0;}
+  #tap.hit{background:var(--buoy);}
+  #tap .lbl{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:4px;}
+  #rate{white-space:nowrap;font-family:var(--display);font-size:min(36vw,190px);font-weight:700;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.01em;}
+  #rate small{font-size:.2em;color:var(--dim);font-weight:600;letter-spacing:.08em;margin-left:.15em;}
+  #scale{position:relative;width:min(78%,420px);height:30px;margin-top:22px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/15));border-bottom:1px solid var(--ink);}
+  #scale span{position:absolute;bottom:-20px;transform:translateX(-50%);font-family:var(--display);font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  #mark{position:absolute;bottom:-1px;width:12px;height:38px;margin-left:-6px;background:var(--buoy);border:2px solid var(--ink);border-radius:6px;opacity:0;transition:left .25s ease,opacity .2s;}
+  #mark.on{opacity:1;}
+  #rateInfo{margin-top:34px;color:var(--dim);font-size:16px;text-align:center;font-variant-numeric:tabular-nums;}
+  #tapHint{margin-top:10px;color:var(--dim);font-size:14px;text-align:center;padding:0 20px;}
+  #hist{display:flex;padding:0 16px 12px;flex-wrap:wrap;}
+  #hist:empty{display:none;}
+  #hist span{padding:4px 12px;border-left:1px solid var(--rule);color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;}
+  #hist span:first-child{border-left:0;padding-left:0;color:var(--ink);font-weight:600;}
+
+  /* CHRONOS */
+  #clock{text-align:center;padding:14px 16px 10px;font-family:var(--display);font-size:46px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--dim);}
+  #boats{flex:1;overflow-y:auto;padding:0 16px 8px;display:flex;flex-direction:column;counter-reset:lane;border-top:1px solid var(--rule);}
+  .boat{position:relative;padding:12px 0 12px 46px;border-bottom:1px solid var(--rule);counter-increment:lane;}
+  .boat::before{content:counter(lane);position:absolute;left:0;top:12px;bottom:12px;width:32px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;font-weight:700;color:var(--dim);background:var(--sheet);border:1px solid var(--rule);border-radius:3px;}
+  .boat.running::before{background:var(--buoy);border:2px solid var(--ink);color:var(--ink);}
+  .boat.done::before{background:var(--good);border-color:var(--good);color:#fff;}
+  .boat .top{display:flex;align-items:center;gap:8px;}
+  .boat input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--rule);color:var(--ink);font-family:var(--body);font-size:17px;font-weight:600;padding:4px 0;}
+  .boat input:focus{outline:0;border-bottom:1px solid var(--ink);}
+  .boat .time{font-family:var(--display);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-align:right;min-width:150px;color:#9AA3AE;}
+  .boat.running .time{color:var(--ink);}
+  .boat.done .time{color:var(--good);}
+  .boat .acts{display:flex;gap:8px;margin-top:10px;}
+  .boat .splits{margin-top:8px;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;line-height:1.55;}
+  .boat .del{background:transparent;border:0;color:var(--dim);font-size:18px;padding:4px 6px;}
+  #empty{color:var(--dim);text-align:center;padding:48px 20px;font-size:16px;line-height:1.5;}
+  #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;}
+  #toast.on{opacity:1;}
+
+  /* REGLAGES */
+  #vR input{user-select:text;-webkit-user-select:text;}
+  #rsub{display:flex;margin:12px 16px 0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet);}
+  #rsub button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 2px;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--dim);font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;}
+  #rsub button:first-child{border-left:0;}
+  #rsub button.on{background:var(--ink);color:#fff;}
+  .rv{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 16px;min-height:0;}
+  .rv.on{display:block;}
+  #r-calc{counter-reset:sec;}
+  .card{padding:16px 0;border-bottom:1px solid var(--rule);}
+  .card h3{display:flex;align-items:baseline;gap:8px;font-family:var(--display);font-size:15px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+  .card h3 span{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;}
+  #r-calc>.card>h3:first-child{color:var(--ink);font-weight:700;}
+  #r-calc>.card>h3:first-child::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);padding:0 4px;background:var(--buoy);color:var(--ink);font-weight:700;letter-spacing:.04em;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chips button{padding:10px 13px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--ink);font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:.02em;min-width:48px;}
+  .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .chips+.chips,.chips+h3,.fld+h3{margin-top:14px;}
+  .fld{display:flex;align-items:flex-end;gap:10px;padding:10px 0;border-bottom:1px dashed var(--rule);}
+  .fld:last-of-type{border-bottom:0;}
+  .fld label{flex:1;font-size:16px;font-weight:500;}
+  .fld label small{display:block;color:var(--dim);font-size:13px;font-weight:400;margin-top:2px;}
+  .fld input{width:96px;padding:6px 2px 4px;border:0;border-bottom:2px solid var(--rule);border-radius:0;background:transparent;color:var(--ink);font-family:var(--display);font-size:26px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;}
+  .fld input:focus{outline:0;border-bottom-color:var(--ink);background:#FFF8D6;}
+  .fld input::placeholder{color:#A6AEB8;font-weight:500;}
+  .fld .unit{width:22px;color:var(--dim);font-family:var(--display);font-size:15px;padding-bottom:7px;}
+  .hint{color:var(--dim);font-size:14px;line-height:1.5;margin-top:10px;max-width:62ch;}
+  #res{margin:14px 0 0;padding:16px 14px 14px;border:1px solid var(--rule);border-top:5px solid var(--buoy);border-radius:0 0 6px 6px;background:var(--sheet);box-shadow:0 1px 0 var(--rule),0 8px 24px -16px rgba(18,26,36,.35);}
+  #res>h3:first-child{margin-bottom:12px;}
+  #big{display:flex;text-align:left;}
+  #big div{flex:1;min-width:0;padding:2px 8px;border-left:1px solid var(--rule);}
+  #big div:first-child{border-left:0;padding-left:0;}
+  #big b{display:block;font-family:var(--display);font-size:clamp(28px,9vw,46px);font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;}
+  #big span{display:block;margin-top:6px;font-size:13px;color:var(--dim);}
+  #big span em{font-style:normal;font-family:var(--display);font-weight:600;color:var(--ink);}
+  .kvs{margin-top:14px;border-top:1px solid var(--rule);}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;padding:8px 0;border-bottom:1px dashed var(--rule);}
+  .kv:last-child{border-bottom:0;}
+  .kv span:first-child{color:var(--dim);flex:0 0 auto;}
+  .kv span:last-child{text-align:right;font-weight:500;font-variant-numeric:tabular-nums;}
+  .conf{display:inline-flex;align-items:flex-end;gap:2px;height:14px;vertical-align:-1px;margin-right:8px;}
+  .conf i{width:5px;background:var(--rule);}
+  .conf i:nth-child(1){height:6px;}.conf i:nth-child(2){height:10px;}.conf i:nth-child(3){height:14px;}
+  .conf i.on{background:var(--ink);}
+  #gap{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
+  .todo{padding:9px 0 9px 12px;border-left:4px solid var(--buoy);font-size:15px;line-height:1.45;}
+  .todo:has(.ok:only-child){border-left-color:var(--good);}
+  .todo b{font-family:var(--display);font-size:19px;font-weight:700;color:var(--ink);background:linear-gradient(transparent 55%,var(--buoy) 55%,var(--buoy) 90%,transparent 90%);}
+  .ok{color:var(--good);font-weight:600;}
+  #r-calc>.row{padding:14px 0 0;}
+  #saveName{flex:1;min-width:0;padding:12px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font-family:var(--body);font-size:16px;}
+  #saveName:focus{outline:0;border-color:var(--ink);}
+  .lead{color:var(--dim);font-size:14px;line-height:1.5;padding:14px 0 6px;}
+  details.dg{border-bottom:1px solid var(--rule);}
+  details.dg summary{padding:15px 0;font-size:16px;font-weight:600;line-height:1.35;list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  details.dg summary::-webkit-details-marker{display:none;}
+  details.dg summary::after{content:"";flex:0 0 auto;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s;}
+  details.dg[open] summary::after{transform:rotate(225deg) translate(-2px,-2px);}
+  details.dg div{padding:0 0 16px 12px;margin-bottom:2px;border-left:4px solid var(--buoy);font-size:15px;line-height:1.55;color:#2E3946;max-width:62ch;}
+  details.dg div b{color:var(--ink);}
+  details.dg div em{display:inline-block;margin-top:10px;padding:2px 7px;border:1px solid var(--rule);border-radius:3px;color:var(--dim);font-family:var(--display);font-size:13px;font-style:normal;letter-spacing:.05em;text-transform:uppercase;}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.4;cursor:pointer;}
+  .step input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin-top:1px;flex:0 0 auto;border:2px solid #AEB6C0;border-radius:3px;background:var(--sheet);display:grid;place-items:center;}
+  .step input:checked{background:var(--ink);border-color:var(--ink);}
+  .step input:checked::after{content:"";width:6px;height:11px;border:solid var(--buoy);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px);}
+  .step:has(input:checked) b{color:var(--dim);text-decoration:line-through;}
+  .step b{display:block;font-weight:600;font-size:16px;}
+  .step span{color:var(--dim);font-size:14px;}
+  .saved{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--rule);}
+  .saved div{flex:1;min-width:0;}
+  .saved b{display:block;font-family:var(--display);font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .saved span{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;}
+  .saved button{border:1px solid var(--rule);border-radius:4px;padding:9px 12px;background:var(--sheet);color:var(--ink);font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+  .saved button.x{border:0;background:transparent;color:var(--dim);font-size:18px;padding:6px;}
+  header .mark img{display:block;height:20px;width:auto;}
+  /* SIGNALER */
+  #vS input,#vS textarea{user-select:text;-webkit-user-select:text;}
+  #ssub{display:flex;margin:12px 16px 0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet);}
+  #ssub button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 2px;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--dim);font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;}
+  #ssub button:first-child{border-left:0;}
+  #ssub button.on{background:var(--ink);color:#fff;}
+  .tx{width:100%;padding:12px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font-family:var(--body);font-size:16px;}
+  .tx:focus{outline:0;border-color:var(--ink);}
+  textarea.tx{min-height:92px;resize:vertical;line-height:1.45;}
+  .bt{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;color:var(--ink);font-family:var(--body);}
+  .bt div{flex:1;min-width:0;}
+  .bt b{display:block;font-family:var(--display);font-size:20px;font-weight:700;line-height:1.1;}
+  .bt span{display:block;color:var(--dim);font-size:14px;margin-top:2px;}
+  .tag{flex:0 0 auto;padding:3px 8px;border:1px solid var(--rule);border-radius:3px;font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);background:var(--sheet);white-space:nowrap;}
+  .tag.ko{border-color:var(--bad);color:var(--bad);}
+  .tag.at{border-color:var(--ink);background:var(--buoy);color:var(--ink);}
+  .tag.eau{border-color:var(--ink);color:var(--ink);}
+  .tag.ok{border-color:var(--good);color:var(--good);}
+  .pick{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--rule);}
+  .pick div{flex:1;min-width:0;}
+  .pick b{display:block;font-family:var(--display);font-size:30px;font-weight:700;line-height:1;}
+  .pick span{color:var(--dim);font-size:14px;}
+  .ph{position:relative;margin-top:10px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--sheet);}
+  .ph img{display:block;width:100%;max-height:300px;object-fit:cover;}
+  .ph .btn{position:absolute;top:8px;right:8px;flex:none;}
+  .vide{color:var(--dim);text-align:center;padding:28px 10px;font-size:15px;line-height:1.5;}
+  .fait{padding:28px 0 10px;text-align:left;}
+  .fait b{display:block;font-family:var(--display);font-size:34px;font-weight:700;line-height:1.05;}
+  .fait p{color:var(--dim);font-size:16px;margin-top:8px;line-height:1.45;}
+  .sheet{position:fixed;inset:0;z-index:8;background:rgba(18,26,36,.45);display:flex;align-items:flex-end;}
+  .sheet>div{width:100%;max-height:86vh;overflow:auto;background:var(--paper);border-top:3px solid var(--ink);padding:16px 16px calc(16px + env(safe-area-inset-bottom));}
+  .sheet .row{padding:12px 0 0;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark" aria-label="AUNL"><img src="lion-rouge.png" alt="">AUNL</div>
+  <button id="tabC" class="on">Cadence</button>
+  <button id="tabT">Chronos</button>
+  <button id="tabR">Réglages</button>
+  <button id="tabS">Signaler</button>
+</header>
+<main>
+  <!-- CADENCE -->
+  <section id="vC" class="view on">
+    <div id="tap">
+      <div class="lbl">Cadence</div>
+      <div id="rate">--<small> cps</small></div>
+      <div id="scale" aria-hidden="true"><span style="left:6.67%">18</span><span style="left:26.67%">24</span><span style="left:46.67%">30</span><span style="left:66.67%">36</span><span style="left:86.67%">42</span><i id="mark"></i></div>
+      <div id="rateInfo">Appuie à chaque attaque</div>
+      <div id="tapHint">Écran, Espace/Entrée, ou bouton de télécommande BT</div>
+    </div>
+    <div id="hist"></div>
+    <div class="row">
+      <button class="btn" id="resetC">Reset</button>
+      <button class="btn orange" id="keepC">Mémoriser</button>
+    </div>
+  </section>
+
+  <!-- CHRONOS -->
+  <section id="vT" class="view">
+    <div id="clock">00:00.0</div>
+    <div id="boats"></div>
+    <div class="row">
+      <button class="btn" id="copyT">Copier</button>
+      <button class="btn" id="clearT">Effacer tout</button>
+      <button class="btn orange" id="addT">+ Bateau</button>
+    </div>
+  </section>
+
+  <!-- REGLAGES -->
+  <section id="vR" class="view">
+    <div id="rsub">
+      <button data-r="calc" class="on">Calcul</button>
+      <button data-r="diag">Diagnostic</button>
+      <button data-r="steps">Étapes</button>
+      <button data-r="mine">Bateaux</button>
+    </div>
+
+    <div class="rv on" id="r-calc">
+      <div class="card">
+        <h3>Bateau</h3>
+        <div class="chips" id="cSex"></div>
+        <div class="chips" id="cBoat"></div>
+        <h3>Niveau <span>sert si la puissance est inconnue</span></h3>
+        <div class="chips" id="cLvl"></div>
+        <h3>Pales</h3>
+        <div class="chips" id="cBlade"></div>
+      </div>
+
+      <div class="card">
+        <h3>Équipage <span>moyennes, tout est facultatif</span></h3>
+        <div class="fld"><label>Poids</label><input id="iW" inputmode="decimal" placeholder="—"><span class="unit">kg</span></div>
+        <div class="fld"><label>Longueur de coup<small>Ergo : course du manche, attaque → dégagé</small></label><input id="iL" inputmode="decimal" placeholder="—"><span class="unit">cm</span></div>
+        <div class="fld"><label>ou taille<small>Estimation grossière du coup</small></label><input id="iH" inputmode="decimal" placeholder="—"><span class="unit">cm</span></div>
+        <div class="fld"><label>Puissance<small>Watts moyens sur la distance de course</small></label><input id="iP" inputmode="decimal" placeholder="—"><span class="unit">W</span></div>
+        <div class="fld"><label>ou temps ergo<small>ex. 3:05 ou 6:35.0</small></label><input id="iT" inputmode="text" placeholder="m:ss"><span class="unit"></span></div>
+        <div class="chips" id="cDist" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" id="res"></div>
+
+      <div class="card">
+        <h3>Réglage actuel <span>facultatif</span></h3>
+        <div class="fld"><label id="lblS">Entraxe</label><input id="aS" inputmode="decimal" placeholder="—"><span class="unit">cm</span></div>
+        <div class="fld"><label>Longueur d'aviron</label><input id="aO" inputmode="decimal" placeholder="—"><span class="unit">cm</span></div>
+        <div class="fld"><label>Levier intérieur</label><input id="aI" inputmode="decimal" placeholder="—"><span class="unit">cm</span></div>
+        <div id="gap"></div>
+      </div>
+
+      <div class="card" id="angCard">
+        <h3>Angle d'attaque <span>mesure au ponton, couple</span></h3>
+        <div class="fld"><label>Distance entre les mains à l'attaque<small>Milieu de chaque main, mesurée en travers du bateau</small></label><input id="iHd" inputmode="decimal" placeholder="—"><span class="unit">cm</span></div>
+        <div id="ang"></div>
+      </div>
+
+      <div class="row">
+        <input id="saveName" placeholder="Nom (ex. M4- Libourne)">
+        <button class="btn orange small" id="saveBtn">Enregistrer</button>
+      </div>
+      <div class="row">
+        <button class="btn small" id="copyR" style="flex:1">Copier la fiche</button>
+        <button class="btn small" id="clearR" style="flex:1">Vider</button>
+      </div>
+      <p class="hint">Grilles : Mike Purcer, Notes on Rowing, ch. 3 (éd. 2024). Corrections de pale : Purcer et Concept2. Ce sont des points de départ : à valider sur l'eau, une modification à la fois.</p>
+    </div>
+
+    <div class="rv" id="r-diag"></div>
+    <div class="rv" id="r-steps"></div>
+    <div class="rv" id="r-mine"></div>
+  </section>
+
+  <!-- SIGNALER -->
+  <section id="vS" class="view">
+    <div id="ssub">
+      <button data-s="new" class="on">Signaler</button>
+      <button data-s="parc">Parc</button>
+      <button data-s="mes">Mes envois</button>
+    </div>
+    <div class="rv on" id="sBody"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// ---------- utils ----------
+const $=s=>document.querySelector(s);
+const fmt=(ms,d=1)=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000),t=Math.floor(ms%1000/(d===1?100:10));return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(t).padStart(d,'0')}`;};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1400);};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- tabs ----------
+let tab='C';
+const HASH={C:'cadence',T:'chronos',R:'reglages',S:'signaler'};
+function setTab(t){if(!HASH[t])t='C';tab=t;['C','T','R','S'].forEach(k=>{$('#tab'+k).classList.toggle('on',t===k);$('#v'+k).classList.toggle('on',t===k);});store('tab',t);try{if(location.hash!=='#'+HASH[t])history.replaceState(null,'','#'+HASH[t]);}catch(e){}}
+$('#tabC').onclick=()=>setTab('C');$('#tabT').onclick=()=>setTab('T');$('#tabR').onclick=()=>setTab('R');$('#tabS').onclick=()=>{setTab('S');sGo(sVue);};
+const fromHash=()=>{const h=(location.hash||'').slice(1);return Object.keys(HASH).find(k=>HASH[k]===h);};
+setTab(fromHash()||load('tab','C'));
+window.addEventListener('hashchange',()=>{const t=fromHash();if(t&&t!==tab)setTab(t);});
+
+// ---------- CADENCE (principe NK Interval : 1 appui par attaque, moyenne glissante sur 3 coups) ----------
+const N=3, TIMEOUT=6000;
+let taps=[], rate=null, hist=load('hist',[]);
+function renderHist(){$('#hist').innerHTML=hist.map(h=>`<span>${h}</span>`).join('');}
+renderHist();
+function strokeTap(){
+  const now=performance.now();
+  if(taps.length && now-taps[taps.length-1]>TIMEOUT) taps=[];
+  taps.push(now); if(taps.length>N+1) taps.shift();
+  const el=$('#tap'); el.classList.add('hit'); setTimeout(()=>el.classList.remove('hit'),80);
+  buzz(15);
+  if(taps.length<2){ $('#rate').innerHTML='--<small> cps</small>'; $('#rateInfo').textContent='Coup 1 — continue'; return; }
+  const ints=[]; for(let i=1;i<taps.length;i++) ints.push(taps[i]-taps[i-1]);
+  const avg=ints.reduce((a,b)=>a+b,0)/ints.length;
+  rate=60000/avg;
+  $('#rate').innerHTML=rate.toFixed(1)+'<small> cps</small>';
+  const mk=$('#mark');mk.style.left=Math.max(0,Math.min(100,(rate-16)/30*100))+'%';mk.classList.add('on');
+  $('#rateInfo').textContent=`${ints.length} intervalle${ints.length>1?'s':''} · dernier ${(60000/ints[ints.length-1]).toFixed(1)} cps`;
+}
+function resetC(){taps=[];rate=null;$('#mark').classList.remove('on');$('#rate').innerHTML='--<small> cps</small>';$('#rateInfo').textContent='Appuie à chaque attaque';}
+$('#tap').addEventListener('pointerdown',e=>{e.preventDefault();strokeTap();});
+$('#resetC').onclick=resetC;
+$('#keepC').onclick=()=>{ if(rate==null)return; const d=new Date(); hist.unshift(`${rate.toFixed(1)} cps · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`); hist=hist.slice(0,12); store('hist',hist); renderHist(); toast('Mémorisé'); };
+// Bouton physique / clavier BT : n'importe quelle touche = 1 coup (onglet Cadence)
+window.addEventListener('keydown',e=>{
+  if(e.repeat) return;
+  if(e.target&&e.target.tagName==='INPUT') return;
+  if(tab!=='C') return;
+  e.preventDefault(); strokeTap();
+});
+// Media keys (certaines télécommandes BT)
+try{ if('mediaSession' in navigator){ ['play','pause','nexttrack','previoustrack'].forEach(a=>navigator.mediaSession.setActionHandler(a,()=>{if(tab==='C')strokeTap();})); } }catch(e){}
+
+// ---------- CHRONOS ----------
+let boats=load('boats',[]); // {id,name,start,end,splits[]}
+const now=()=>Date.now();
+function save(){store('boats',boats);}
+function render(){
+  const b=$('#boats');
+  if(!boats.length){b.innerHTML='<div id="empty">Aucun bateau.<br>Appuie sur « + Bateau », nomme-le, puis « Départ » quand il part.</div>';return;}
+  b.innerHTML=boats.map(x=>{
+    const st=x.start?(x.end?'done':'running'):'';
+    const acts = !x.start ? `<button class="btn green" data-a="start" data-id="${x.id}">Départ</button>`
+      : !x.end ? `<button class="btn" data-a="split" data-id="${x.id}">Inter</button><button class="btn red" data-a="stop" data-id="${x.id}">Arrivée</button>`
+      : `<button class="btn" data-a="restart" data-id="${x.id}">Relancer</button>`;
+    const splits=x.splits.map((s,i)=>`I${i+1} ${fmt(s-x.start,2)}${i>0?' (+'+fmt(s-x.splits[i-1],2)+')':''}`).join(' · ');
+    return `<div class="boat ${st}" data-id="${x.id}">
+      <div class="top"><input value="${x.name.replace(/"/g,'&quot;')}" data-id="${x.id}" placeholder="Nom"><div class="time" id="t${x.id}">${timeOf(x)}</div><button class="del" data-a="del" data-id="${x.id}">✕</button></div>
+      <div class="acts">${acts}</div>
+      ${splits?`<div class="splits">${splits}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function timeOf(x){ if(!x.start) return '00:00.0'; return fmt((x.end||now())-x.start, x.end?2:1); }
+$('#boats').addEventListener('click',e=>{
+  const btn=e.target.closest('button'); if(!btn) return;
+  const id=+btn.dataset.id, x=boats.find(b=>b.id===id); if(!x) return;
+  const a=btn.dataset.a, t=now();
+  if(a==='start'){x.start=t;x.end=null;x.splits=[];buzz(30);}
+  else if(a==='split'){x.splits.push(t);buzz(20);toast(`Inter ${fmt(t-x.start,2)}`);}
+  else if(a==='stop'){x.end=t;buzz([30,40,30]);}
+  else if(a==='restart'){x.start=null;x.end=null;x.splits=[];}
+  else if(a==='del'){boats=boats.filter(b=>b.id!==id);}
+  save();render();
+});
+$('#boats').addEventListener('input',e=>{ if(e.target.tagName!=='INPUT')return; const x=boats.find(b=>b.id===+e.target.dataset.id); if(x){x.name=e.target.value;save();} });
+$('#addT').onclick=()=>{ const id=Date.now(); boats.push({id,name:'Bateau '+(boats.length+1),start:null,end:null,splits:[]}); save(); render(); const inp=document.querySelector(`input[data-id="${id}"]`); if(inp){inp.focus();inp.select();} };
+$('#clearT').onclick=()=>{ if(!boats.length)return; if($('#clearT').dataset.c){boats=[];save();render();delete $('#clearT').dataset.c;$('#clearT').textContent='Effacer tout';} else {$('#clearT').dataset.c='1';$('#clearT').textContent='Sûr ? Re-appuie';setTimeout(()=>{delete $('#clearT').dataset.c;$('#clearT').textContent='Effacer tout';},2500);} };
+$('#copyT').onclick=()=>{
+  const txt=boats.map(x=>`${x.name}\t${x.start?timeOf(x):'-'}${x.splits.length?'\t'+x.splits.map((s,i)=>'I'+(i+1)+' '+fmt(s-x.start,2)).join(' | '):''}`).join('\n');
+  navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Copié'),()=>toast('Copie impossible'));
+};
+render();
+// tick
+setInterval(()=>{
+  boats.forEach(x=>{ if(x.start&&!x.end){const el=document.getElementById('t'+x.id); if(el) el.textContent=timeOf(x);} });
+  const running=boats.filter(x=>x.start&&!x.end);
+  const first=running.length?Math.min(...running.map(x=>x.start)):null;
+  $('#clock').textContent=first?fmt(now()-first,1):'00:00.0';
+},100);
+
+// ---------- REGLAGES (grilles Purcer, Notes on Rowing ch. 3) ----------
+// G[sexe+bateau] = 150 cases x (entraxe*10, longueur*2, levier int.*2), ordre : longueur de coup, poids, puissance (décroissants)
+const G={"H8+":[838,752,228,841,749,229,844,747,230,847,744,231,850,739,231,853,738,232,836,752,227,839,749,228,842,747,229,845,744,230,848,741,231,851,738,231,835,753,227,838,750,228,841,747,229,844,744,229,847,741,230,850,739,231,834,753,227,837,750,227,840,747,228,843,745,229,846,742,230,849,739,231,832,753,226,835,751,227,838,747,227,841,744,228,844,742,229,847,739,230,836,752,227,839,750,228,842,747,229,845,744,230,848,742,231,851,738,231,835,753,227,838,750,228,841,748,229,844,744,229,847,742,230,850,739,231,834,754,227,837,750,227,840,748,228,843,745,229,846,742,230,849,740,231,832,754,226,835,751,227,838,747,227,841,745,228,844,742,229,847,740,230,831,753,225,834,751,226,837,748,227,840,746,228,843,743,229,846,739,229,835,753,227,838,751,228,841,748,229,844,745,229,847,742,230,850,739,231,834,754,227,837,751,227,840,748,228,843,745,229,846,743,230,849,740,231,832,754,226,835,751,227,838,748,227,841,745,228,844,743,229,847,740,230,831,754,225,834,751,226,837,749,227,840,746,228,843,743,229,846,740,229,830,755,225,833,752,226,836,749,227,839,746,227,842,743,228,845,741,229,834,755,227,837,751,227,840,749,228,843,746,229,846,743,230,849,741,231,832,755,226,835,752,227,838,748,227,841,746,228,844,743,229,847,741,230,831,754,225,834,752,226,837,749,227,840,747,228,843,744,229,846,740,229,830,755,225,833,752,226,836,750,227,839,746,227,842,744,228,845,741,229,828,755,224,831,752,225,834,750,226,837,747,227,840,744,227,843,741,228,832,755,226,835,752,227,838,749,227,841,746,228,844,744,229,847,741,230,831,755,225,834,752,226,837,750,227,840,747,228,843,744,229,846,741,229,830,756,225,833,753,226,836,750,227,839,747,227,842,744,228,845,742,229,828,755,224,831,753,225,834,750,226,837,748,227,840,744,227,843,741,228,827,756,224,830,754,225,833,750,225,836,747,226,839,745,227,842,742,228],"H4-":[848,751,230,851,748,231,854,746,232,857,743,233,860,738,233,863,737,234,846,751,229,849,748,230,852,746,231,855,743,232,858,740,233,861,737,233,845,752,229,848,749,230,851,746,231,854,743,231,857,740,232,860,738,233,844,752,229,847,749,229,850,746,230,853,744,231,856,741,232,859,738,233,842,752,228,845,750,229,848,746,229,851,743,230,854,741,231,857,738,232,846,751,229,849,749,230,852,746,231,855,743,232,858,741,233,861,737,233,845,752,229,848,749,230,851,747,231,854,743,231,857,741,232,860,738,233,844,753,229,847,749,229,850,747,230,853,744,231,856,741,232,859,739,233,842,753,228,845,750,229,848,746,229,851,744,230,854,741,231,857,739,232,841,752,227,844,750,228,847,747,229,850,745,230,853,742,231,856,738,231,845,752,229,848,750,230,851,747,231,854,744,231,857,741,232,860,738,233,844,753,229,847,750,229,850,747,230,853,744,231,856,742,232,859,739,233,842,753,228,845,750,229,848,747,229,851,744,230,854,742,231,857,739,232,841,753,227,844,750,228,847,748,229,850,745,230,853,742,231,856,739,231,840,754,227,843,751,228,846,748,229,849,745,229,852,742,230,855,740,231,844,754,229,847,750,229,850,748,230,853,745,231,856,742,232,859,740,233,842,754,228,845,751,229,848,747,229,851,745,230,854,742,231,857,740,232,841,753,227,844,751,228,847,748,229,850,746,230,853,743,231,856,739,231,840,754,227,843,751,228,846,749,229,849,745,229,852,743,230,855,740,231,838,754,226,841,751,227,844,749,228,847,746,229,850,743,229,853,740,230,842,754,228,845,751,229,848,748,229,851,745,230,854,743,231,857,740,232,841,754,227,844,751,228,847,749,229,850,746,230,853,743,231,856,740,231,840,755,227,843,752,228,846,749,229,849,746,229,852,743,230,855,741,231,838,754,226,841,752,227,844,749,228,847,747,229,850,743,229,853,740,230,837,755,226,840,753,227,843,749,227,846,746,228,849,744,229,852,741,230],"H4+":[853,751,231,856,748,232,859,746,233,862,743,234,865,738,234,868,737,235,851,751,230,854,748,231,857,746,232,860,743,233,863,740,234,866,737,234,850,752,230,853,749,231,856,746,232,859,743,232,862,740,233,865,738,234,849,752,230,852,749,230,855,746,231,858,744,232,861,741,233,864,738,234,847,752,229,850,750,230,853,746,230,856,743,231,859,741,232,862,738,233,851,751,230,854,749,231,857,746,232,860,743,233,863,741,234,866,737,234,850,752,230,853,749,231,856,747,232,859,743,232,862,741,233,865,738,234,849,753,230,852,749,230,855,747,231,858,744,232,861,741,233,864,739,234,847,753,229,850,750,230,853,746,230,856,744,231,859,741,232,862,739,233,846,752,228,849,750,229,852,747,230,855,745,231,858,742,232,861,738,232,850,752,230,853,750,231,856,747,232,859,744,232,862,741,233,865,738,234,849,753,230,852,750,230,855,747,231,858,744,232,861,742,233,864,739,234,847,753,229,850,750,230,853,747,230,856,744,231,859,742,232,862,739,233,846,753,228,849,750,229,852,748,230,855,745,231,858,742,232,861,739,232,845,754,228,848,751,229,851,748,230,854,745,230,857,742,231,860,740,232,849,754,230,852,750,230,855,748,231,858,745,232,861,742,233,864,740,234,847,754,229,850,751,230,853,747,230,856,745,231,859,742,232,862,740,233,846,753,228,849,751,229,852,748,230,855,746,231,858,743,232,861,739,232,845,754,228,848,751,229,851,749,230,854,745,230,857,743,231,860,740,232,843,754,227,846,751,228,849,749,229,852,746,230,855,743,230,858,740,231,847,754,229,850,751,230,853,748,230,856,745,231,859,743,232,862,740,233,846,754,228,849,751,229,852,749,230,855,746,231,858,743,232,861,740,232,845,755,228,848,752,229,851,749,230,854,746,230,857,743,231,860,741,232,843,754,227,846,752,228,849,749,229,852,747,230,855,743,230,858,740,231,842,755,227,845,753,228,848,749,228,851,746,229,854,744,230,857,741,231],"H2-":[863,750,233,866,747,234,869,745,235,872,742,236,875,737,236,878,736,237,861,750,232,864,747,233,867,745,234,870,742,235,873,739,236,876,736,236,860,751,232,863,748,233,866,745,234,869,742,234,872,739,235,875,737,236,859,751,232,862,748,232,865,745,233,868,743,234,871,740,235,874,737,236,857,751,231,860,749,232,863,745,232,866,742,233,869,740,234,872,737,235,861,750,232,864,748,233,867,745,234,870,742,235,873,740,236,876,736,236,860,751,232,863,748,233,866,746,234,869,742,234,872,740,235,875,737,236,859,752,232,862,748,232,865,746,233,868,743,234,871,740,235,874,738,236,857,752,231,860,749,232,863,745,232,866,743,233,869,740,234,872,738,235,856,751,230,859,749,231,862,746,232,865,744,233,868,741,234,871,737,234,860,751,232,863,749,233,866,746,234,869,743,234,872,740,235,875,737,236,859,752,232,862,749,232,865,746,233,868,743,234,871,741,235,874,738,236,857,752,231,860,749,232,863,746,232,866,743,233,869,741,234,872,738,235,856,752,230,859,749,231,862,747,232,865,744,233,868,741,234,871,738,234,855,753,230,858,750,231,861,747,232,864,744,232,867,741,233,870,739,234,859,753,232,862,749,232,865,747,233,868,744,234,871,741,235,874,739,236,857,753,231,860,750,232,863,746,232,866,744,233,869,741,234,872,739,235,856,752,230,859,750,231,862,747,232,865,744,233,868,742,234,871,738,234,855,753,230,858,750,231,861,748,232,864,744,232,867,742,233,870,739,234,853,753,229,856,750,230,859,748,231,862,745,232,865,742,232,868,739,233,857,753,231,860,750,232,863,747,232,866,744,233,869,742,234,872,739,235,856,753,230,859,750,231,862,748,232,865,745,233,868,742,234,871,739,234,855,754,230,858,751,231,861,748,232,864,745,232,867,742,233,870,740,234,853,753,229,856,751,230,859,748,231,862,746,232,865,742,232,868,739,233,852,754,229,855,752,230,858,748,230,861,745,231,864,743,232,867,740,233],"H4x":[1588,578,176,1592,577,177,1594,575,177,1598,572,177,1600,570,177,1602,569,178,1588,578,176,1590,576,176,1592,575,177,1596,573,177,1598,571,177,1602,569,178,1586,579,176,1588,577,176,1592,576,177,1594,573,177,1598,571,177,1600,569,177,1584,579,176,1588,577,176,1590,575,176,1594,574,177,1596,572,177,1598,569,177,1584,580,176,1586,578,176,1588,576,176,1592,574,177,1594,572,177,1598,570,177,1588,579,176,1590,576,176,1592,574,176,1596,573,177,1598,571,177,1602,569,177,1586,579,176,1588,577,176,1592,575,176,1594,572,176,1598,571,177,1600,569,177,1584,578,175,1588,577,176,1590,575,176,1594,573,176,1596,572,177,1598,569,177,1584,579,175,1586,578,176,1588,576,176,1592,573,176,1594,571,176,1598,570,177,1582,580,175,1584,577,175,1588,576,176,1590,574,176,1594,572,176,1596,571,177,1586,578,175,1588,576,175,1592,575,176,1594,572,176,1598,570,176,1600,569,177,1584,579,175,1588,576,175,1590,575,176,1594,573,176,1596,571,176,1598,569,176,1584,579,175,1586,577,175,1588,575,175,1592,573,176,1594,571,176,1598,569,176,1582,580,175,1584,577,175,1588,575,175,1590,574,176,1594,572,176,1596,570,176,1580,580,175,1584,578,175,1586,576,175,1590,574,176,1592,572,176,1594,570,176,1584,578,174,1588,576,175,1590,574,175,1594,572,175,1596,571,176,1598,569,176,1584,578,174,1586,577,175,1588,575,175,1592,573,175,1594,570,175,1598,569,176,1582,579,174,1584,576,174,1588,575,175,1590,573,175,1594,571,175,1596,570,176,1580,579,174,1584,577,174,1586,576,175,1590,574,175,1592,571,175,1594,569,175,1580,580,174,1582,577,174,1584,575,174,1588,574,175,1590,572,175,1594,570,175,1584,578,174,1586,576,174,1588,574,174,1592,573,175,1594,571,175,1598,568,175,1582,579,174,1584,577,174,1588,574,174,1590,573,175,1594,571,175,1596,569,175,1580,579,174,1584,577,174,1586,575,174,1590,574,175,1592,571,175,1594,569,175,1580,580,174,1582,578,174,1584,575,174,1588,573,174,1590,572,175,1594,570,175,1578,579,173,1580,578,174,1584,576,174,1586,574,174,1590,573,175,1592,570,175],"H4x+":[1592,577,177,1596,575,177,1600,572,177,1602,571,178,1606,568,178,1608,566,178,1592,577,177,1594,575,177,1598,573,177,1600,570,177,1604,569,178,1608,566,178,1590,577,176,1594,576,177,1596,573,177,1600,571,177,1602,569,178,1606,567,178,1588,577,176,1592,576,177,1596,574,177,1598,571,177,1602,570,178,1604,567,178,1588,578,176,1590,576,176,1594,574,177,1596,572,177,1600,569,177,1604,568,178,1592,577,176,1594,574,176,1598,573,177,1600,570,177,1604,568,177,1608,567,178,1590,577,176,1594,575,176,1596,573,177,1600,571,177,1602,568,177,1606,567,178,1588,577,176,1592,575,176,1596,574,177,1598,571,177,1602,569,177,1604,566,177,1588,578,176,1590,576,176,1594,573,176,1596,572,177,1600,569,177,1604,567,177,1586,579,176,1590,576,176,1592,574,176,1596,572,177,1598,570,177,1602,568,177,1590,577,176,1594,575,176,1596,572,176,1600,571,177,1602,568,177,1606,566,177,1588,577,175,1592,575,176,1596,573,176,1598,570,176,1602,569,177,1604,567,177,1588,577,175,1590,576,176,1594,573,176,1596,571,176,1600,569,177,1604,567,177,1586,578,175,1590,576,176,1592,574,176,1596,571,176,1598,569,176,1602,568,177,1584,578,175,1588,576,175,1592,574,176,1594,572,176,1598,569,176,1600,568,177,1588,577,175,1592,574,175,1596,573,176,1598,570,176,1602,568,176,1604,566,176,1588,577,175,1590,575,175,1594,572,175,1596,571,176,1600,569,176,1604,566,176,1586,578,175,1590,575,175,1592,573,175,1596,571,176,1598,569,176,1602,567,176,1584,577,174,1588,576,175,1592,573,175,1594,571,175,1598,570,176,1600,567,176,1584,578,174,1586,576,175,1590,574,175,1592,571,175,1596,570,176,1600,568,176,1588,576,174,1590,575,175,1594,573,175,1596,570,175,1600,569,176,1604,566,176,1586,577,174,1590,575,175,1592,573,175,1596,571,175,1598,568,175,1602,567,176,1584,577,174,1588,575,174,1592,573,175,1594,571,175,1598,569,175,1600,567,176,1584,578,174,1586,575,174,1590,574,175,1592,572,175,1596,569,175,1600,568,176,1582,578,174,1586,576,174,1588,574,174,1592,572,175,1594,570,175,1598,567,175],"H2x":[1596,577,177,1600,575,177,1602,574,178,1606,571,178,1608,569,178,1610,567,178,1596,577,177,1598,575,177,1600,573,177,1604,572,178,1606,570,178,1610,567,178,1594,578,177,1596,576,177,1600,574,177,1602,572,178,1606,570,178,1608,568,178,1592,578,177,1596,576,177,1598,574,177,1602,573,178,1604,571,178,1606,568,178,1592,579,177,1594,577,177,1596,575,177,1600,572,177,1602,571,178,1606,569,178,1596,578,177,1598,575,177,1600,573,177,1604,571,177,1606,570,178,1610,568,178,1594,577,176,1596,576,177,1600,574,177,1602,571,177,1606,570,178,1608,568,178,1592,577,176,1596,576,177,1598,574,177,1602,572,177,1604,570,177,1606,568,178,1592,578,176,1594,576,176,1596,575,177,1600,572,177,1602,570,177,1606,569,178,1590,579,176,1592,576,176,1596,575,177,1598,573,177,1602,571,177,1604,569,177,1594,577,176,1596,575,176,1600,574,177,1602,571,177,1606,569,177,1608,567,177,1592,578,176,1596,575,176,1598,573,176,1602,572,177,1604,570,177,1606,568,177,1592,578,176,1594,576,176,1596,574,176,1600,572,177,1602,570,177,1606,568,177,1590,579,176,1592,576,176,1596,574,176,1598,572,176,1602,571,177,1604,569,177,1588,578,175,1592,577,176,1594,575,176,1598,572,176,1600,571,177,1602,569,177,1592,577,175,1596,575,176,1598,573,176,1602,571,176,1604,569,176,1606,568,177,1592,577,175,1594,575,175,1596,574,176,1600,572,176,1602,569,176,1606,568,177,1590,578,175,1592,575,175,1596,574,176,1598,572,176,1602,570,176,1604,568,176,1588,578,175,1592,576,175,1594,574,175,1598,573,176,1600,570,176,1602,568,176,1588,579,175,1590,576,175,1592,574,175,1596,573,176,1598,571,176,1602,569,176,1592,577,175,1594,575,175,1596,573,175,1600,572,176,1602,570,176,1606,567,176,1590,578,175,1592,576,175,1596,573,175,1598,571,175,1602,570,176,1604,568,176,1588,577,174,1592,576,175,1594,574,175,1598,572,175,1600,570,176,1602,568,176,1588,578,174,1590,577,175,1592,574,175,1596,572,175,1598,570,175,1602,569,176,1586,578,174,1588,576,174,1592,575,175,1594,573,175,1598,571,175,1600,569,176],"H1x":[1602,578,178,1606,576,178,1608,574,178,1612,572,179,1614,570,179,1616,568,179,1602,578,178,1604,576,178,1606,574,178,1610,572,178,1612,571,179,1616,568,179,1600,578,177,1602,577,178,1606,575,178,1608,572,178,1612,571,179,1614,569,179,1598,578,177,1602,577,178,1604,575,178,1608,573,178,1610,571,178,1612,569,179,1598,579,177,1600,577,177,1602,576,178,1606,573,178,1608,571,178,1612,570,179,1602,578,177,1604,575,177,1606,574,178,1610,572,178,1612,570,178,1616,569,179,1600,578,177,1602,576,177,1606,575,178,1608,572,178,1612,570,178,1614,568,178,1598,578,177,1602,576,177,1604,574,177,1608,573,178,1610,571,178,1612,568,178,1598,579,177,1600,577,177,1602,575,177,1606,573,178,1608,571,178,1612,569,178,1596,580,177,1598,577,177,1602,575,177,1604,573,177,1608,572,178,1610,570,178,1600,578,177,1602,576,177,1606,574,177,1608,571,177,1612,570,178,1614,568,178,1598,578,176,1602,576,177,1604,574,177,1608,572,177,1610,571,178,1612,569,178,1598,578,176,1600,577,177,1602,575,177,1606,572,177,1608,570,177,1612,569,178,1596,579,176,1598,576,176,1602,575,177,1604,573,177,1608,571,177,1610,570,178,1594,579,176,1598,577,176,1600,576,177,1604,573,177,1606,571,177,1608,569,177,1598,578,176,1602,575,176,1604,573,176,1608,572,177,1610,570,177,1612,568,177,1598,578,176,1600,576,176,1602,574,176,1606,573,177,1608,570,177,1612,568,177,1596,579,176,1598,576,176,1602,574,176,1604,572,176,1608,571,177,1610,569,177,1594,578,175,1598,577,176,1600,575,176,1604,573,176,1606,571,177,1608,569,177,1594,579,175,1596,577,176,1598,575,176,1602,573,176,1604,571,176,1608,570,177,1598,577,175,1600,576,176,1602,574,176,1606,572,176,1608,570,176,1612,568,177,1596,578,175,1598,576,175,1602,574,176,1604,572,176,1608,570,176,1610,569,177,1594,578,175,1598,576,175,1600,575,176,1604,573,176,1606,570,176,1608,568,176,1594,579,175,1596,577,175,1598,574,175,1602,573,176,1604,571,176,1608,569,176,1592,579,175,1594,577,175,1598,575,175,1600,574,176,1604,572,176,1606,569,176],"F8+":[843,745,229,846,743,230,849,741,231,852,740,232,855,736,232,858,735,233,841,745,228,844,743,229,847,741,230,850,739,231,853,738,232,856,735,232,840,746,228,843,744,229,846,742,230,849,739,230,852,737,231,855,736,232,839,746,228,842,744,228,845,742,229,848,740,230,851,738,231,854,736,232,837,746,227,840,744,228,843,742,228,846,740,229,849,738,230,852,736,231,841,745,228,844,743,229,847,742,230,850,740,231,853,738,232,856,735,232,840,746,228,843,744,229,846,742,230,849,740,230,852,738,231,855,736,232,839,747,228,842,744,228,845,742,229,848,740,230,851,739,231,854,737,232,837,747,227,840,745,228,843,742,228,846,740,229,849,738,230,852,737,231,836,746,226,839,745,227,842,743,228,845,741,229,848,739,230,851,736,230,840,746,228,843,745,229,846,743,230,849,740,230,852,738,231,855,736,232,839,747,228,842,744,228,845,743,229,848,741,230,851,739,231,854,737,232,837,747,227,840,745,228,843,742,228,846,741,229,849,739,230,852,737,231,836,747,226,839,745,227,842,743,228,845,741,229,848,740,230,851,737,230,835,748,226,838,746,227,841,744,228,844,741,228,847,739,229,850,738,230,839,748,228,842,745,228,845,743,229,848,741,230,851,740,231,854,738,232,837,748,227,840,746,228,843,743,228,846,741,229,849,739,230,852,738,231,836,747,226,839,746,227,842,744,228,845,742,229,848,740,230,851,737,230,835,748,226,838,746,227,841,744,228,844,742,228,847,740,229,850,738,230,833,748,225,836,746,226,839,744,227,842,743,228,845,740,228,848,738,229,837,748,227,840,746,228,843,743,228,846,742,229,849,740,230,852,738,231,836,748,226,839,746,227,842,744,228,845,742,229,848,741,230,851,738,230,835,749,226,838,747,227,841,745,228,844,742,228,847,740,229,850,739,230,833,748,225,836,747,226,839,745,227,842,743,228,845,740,228,848,738,229,832,749,225,835,747,226,838,745,226,841,743,227,844,741,228,847,739,229],"F4-":[853,745,231,856,743,232,859,741,233,862,740,234,865,736,234,868,735,235,851,745,230,854,743,231,857,741,232,860,739,233,863,738,234,866,735,234,850,746,230,853,744,231,856,742,232,859,739,232,862,737,233,865,736,234,849,746,230,852,744,230,855,742,231,858,740,232,861,738,233,864,736,234,847,746,229,850,744,230,853,742,230,856,740,231,859,738,232,862,736,233,851,745,230,854,743,231,857,742,232,860,740,233,863,738,234,866,735,234,850,746,230,853,744,231,856,742,232,859,740,232,862,738,233,865,736,234,849,747,230,852,744,230,855,742,231,858,740,232,861,739,233,864,737,234,847,747,229,850,745,230,853,742,230,856,740,231,859,738,232,862,737,233,846,746,228,849,745,229,852,743,230,855,741,231,858,739,232,861,736,232,850,746,230,853,745,231,856,743,232,859,740,232,862,738,233,865,736,234,849,747,230,852,744,230,855,743,231,858,741,232,861,739,233,864,737,234,847,747,229,850,745,230,853,742,230,856,741,231,859,739,232,862,737,233,846,747,228,849,745,229,852,743,230,855,741,231,858,740,232,861,737,232,845,748,228,848,746,229,851,744,230,854,741,230,857,739,231,860,738,232,849,748,230,852,745,230,855,743,231,858,741,232,861,740,233,864,738,234,847,748,229,850,746,230,853,743,230,856,741,231,859,739,232,862,738,233,846,747,228,849,746,229,852,744,230,855,742,231,858,740,232,861,737,232,845,748,228,848,746,229,851,744,230,854,742,230,857,740,231,860,738,232,843,748,227,846,746,228,849,744,229,852,743,230,855,740,230,858,738,231,847,748,229,850,746,230,853,743,230,856,742,231,859,740,232,862,738,233,846,748,228,849,746,229,852,744,230,855,742,231,858,741,232,861,738,232,845,749,228,848,747,229,851,745,230,854,742,230,857,740,231,860,739,232,843,748,227,846,747,228,849,745,229,852,743,230,855,740,230,858,738,231,842,749,227,845,747,228,848,745,228,851,743,229,854,741,230,857,739,231],"F4+":[858,745,232,861,743,233,864,741,234,867,740,235,870,736,235,873,735,236,856,745,231,859,743,232,862,741,233,865,739,234,868,738,235,871,735,235,855,746,231,858,744,232,861,742,233,864,739,233,867,737,234,870,736,235,854,746,231,857,744,231,860,742,232,863,740,233,866,738,234,869,736,235,852,746,230,855,744,231,858,742,231,861,740,232,864,738,233,867,736,234,856,745,231,859,743,232,862,742,233,865,740,234,868,738,235,871,735,235,855,746,231,858,744,232,861,742,233,864,740,233,867,738,234,870,736,235,854,747,231,857,744,231,860,742,232,863,740,233,866,739,234,869,737,235,852,747,230,855,745,231,858,742,231,861,740,232,864,738,233,867,737,234,851,746,229,854,745,230,857,743,231,860,741,232,863,739,233,866,736,233,855,746,231,858,745,232,861,743,233,864,740,233,867,738,234,870,736,235,854,747,231,857,744,231,860,743,232,863,741,233,866,739,234,869,737,235,852,747,230,855,745,231,858,742,231,861,741,232,864,739,233,867,737,234,851,747,229,854,745,230,857,743,231,860,741,232,863,740,233,866,737,233,850,748,229,853,746,230,856,744,231,859,741,231,862,739,232,865,738,233,854,748,231,857,745,231,860,743,232,863,741,233,866,740,234,869,738,235,852,748,230,855,746,231,858,743,231,861,741,232,864,739,233,867,738,234,851,747,229,854,746,230,857,744,231,860,742,232,863,740,233,866,737,233,850,748,229,853,746,230,856,744,231,859,742,231,862,740,232,865,738,233,848,748,228,851,746,229,854,744,230,857,743,231,860,740,231,863,738,232,852,748,230,855,746,231,858,743,231,861,742,232,864,740,233,867,738,234,851,748,229,854,746,230,857,744,231,860,742,232,863,741,233,866,738,233,850,749,229,853,747,230,856,745,231,859,742,231,862,740,232,865,739,233,848,748,228,851,747,229,854,745,230,857,743,231,860,740,231,863,738,232,847,749,228,850,747,229,853,745,229,856,743,230,859,741,231,862,739,232],"F2-":[868,744,234,871,742,235,874,740,236,877,739,237,880,735,237,883,734,238,866,744,233,869,742,234,872,740,235,875,738,236,878,737,237,881,734,237,865,745,233,868,743,234,871,741,235,874,738,235,877,736,236,880,735,237,864,745,233,867,743,233,870,741,234,873,739,235,876,737,236,879,735,237,862,745,232,865,743,233,868,741,233,871,739,234,874,737,235,877,735,236,866,744,233,869,742,234,872,741,235,875,739,236,878,737,237,881,734,237,865,745,233,868,743,234,871,741,235,874,739,235,877,737,236,880,735,237,864,746,233,867,743,233,870,741,234,873,739,235,876,738,236,879,736,237,862,746,232,865,744,233,868,741,233,871,739,234,874,737,235,877,736,236,861,745,231,864,744,232,867,742,233,870,740,234,873,738,235,876,735,235,865,745,233,868,744,234,871,742,235,874,739,235,877,737,236,880,735,237,864,746,233,867,743,233,870,742,234,873,740,235,876,738,236,879,736,237,862,746,232,865,744,233,868,741,233,871,740,234,874,738,235,877,736,236,861,746,231,864,744,232,867,742,233,870,740,234,873,739,235,876,736,235,860,747,231,863,745,232,866,743,233,869,740,233,872,738,234,875,737,235,864,747,233,867,744,233,870,742,234,873,740,235,876,739,236,879,737,237,862,747,232,865,745,233,868,742,233,871,740,234,874,738,235,877,737,236,861,746,231,864,745,232,867,743,233,870,741,234,873,739,235,876,736,235,860,747,231,863,745,232,866,743,233,869,741,233,872,739,234,875,737,235,858,747,230,861,745,231,864,743,232,867,742,233,870,739,233,873,737,234,862,747,232,865,745,233,868,742,233,871,741,234,874,739,235,877,737,236,861,747,231,864,745,232,867,743,233,870,741,234,873,740,235,876,737,235,860,748,231,863,746,232,866,744,233,869,741,233,872,739,234,875,738,235,858,747,230,861,746,231,864,744,232,867,742,233,870,739,233,873,737,234,857,748,230,860,746,231,863,744,231,866,742,232,869,740,233,872,738,234],"F4x":[1594,576,177,1598,574,177,1600,573,177,1602,572,178,1604,571,178,1606,569,178,1594,576,177,1596,575,177,1598,573,177,1600,572,177,1602,571,178,1606,569,178,1592,577,177,1594,575,177,1596,574,177,1600,572,177,1602,572,178,1604,570,178,1590,576,176,1594,576,177,1596,574,177,1598,573,177,1600,571,177,1602,570,178,1590,577,176,1592,576,177,1594,575,177,1596,573,177,1598,572,177,1602,571,178,1594,576,176,1596,575,177,1598,573,177,1600,572,177,1602,570,177,1606,570,178,1592,576,176,1594,574,176,1596,574,177,1600,572,177,1602,571,177,1604,569,177,1590,576,176,1594,575,176,1596,574,177,1598,573,177,1600,571,177,1602,569,177,1590,577,176,1592,575,176,1594,574,176,1596,573,177,1598,572,177,1602,570,177,1588,578,176,1590,576,176,1592,574,176,1596,574,177,1598,572,177,1600,571,177,1592,576,176,1594,574,176,1596,573,176,1600,572,177,1602,571,177,1604,569,177,1590,577,176,1594,575,176,1596,573,176,1598,572,176,1600,571,177,1602,570,177,1590,577,176,1592,575,176,1594,574,176,1596,572,176,1598,571,176,1602,570,177,1588,577,175,1590,576,176,1592,574,176,1596,573,176,1598,571,176,1600,571,177,1586,577,175,1590,576,176,1592,575,176,1594,573,176,1596,572,176,1598,570,176,1590,576,175,1594,574,175,1596,573,176,1598,572,176,1600,570,176,1602,569,176,1590,576,175,1592,575,175,1594,573,175,1596,572,176,1598,571,176,1602,569,176,1588,577,175,1590,575,175,1592,573,175,1596,573,176,1598,571,176,1600,570,176,1586,577,175,1590,576,175,1592,574,175,1594,572,175,1596,572,176,1598,570,176,1586,578,175,1588,576,175,1590,574,175,1592,573,175,1594,571,175,1598,571,176,1590,576,175,1592,575,175,1594,573,175,1596,572,175,1598,570,175,1602,569,176,1588,576,174,1590,575,175,1592,574,175,1596,572,175,1598,570,175,1600,570,176,1586,576,174,1590,576,175,1592,574,175,1594,572,175,1596,571,175,1598,569,175,1586,577,174,1588,575,174,1590,575,175,1592,573,175,1594,571,175,1598,570,175,1584,577,174,1586,576,174,1588,574,174,1592,574,175,1594,572,175,1596,570,175],"F4x+":[1596,575,177,1600,573,177,1602,572,178,1606,571,178,1608,569,178,1610,567,178,1596,575,177,1598,574,177,1600,572,177,1604,571,178,1606,569,178,1610,567,178,1594,576,177,1596,574,177,1600,572,177,1602,572,178,1606,570,178,1608,568,178,1592,576,177,1596,575,177,1598,573,177,1602,572,178,1604,570,178,1606,568,178,1592,577,177,1594,575,177,1596,573,177,1600,572,177,1602,571,178,1606,569,178,1596,576,177,1598,574,177,1600,572,177,1604,570,177,1606,569,178,1610,568,178,1594,575,176,1596,574,177,1600,572,177,1602,571,177,1606,570,178,1608,568,178,1592,575,176,1596,575,177,1598,573,177,1602,571,177,1604,569,177,1606,568,178,1592,576,176,1594,574,176,1596,573,177,1600,572,177,1602,570,177,1606,569,178,1590,577,176,1592,575,176,1596,574,177,1598,572,177,1602,570,177,1604,569,177,1594,575,176,1596,573,176,1600,572,177,1602,571,177,1606,569,177,1608,567,177,1592,576,176,1596,574,176,1598,572,176,1602,571,177,1604,569,177,1606,568,177,1592,576,176,1594,574,176,1596,572,176,1600,572,177,1602,570,177,1606,568,177,1590,577,176,1592,575,176,1596,573,176,1598,571,176,1602,570,177,1604,569,177,1588,576,175,1592,575,176,1594,573,176,1598,572,176,1600,571,177,1602,569,177,1592,575,175,1596,574,176,1598,572,176,1602,570,176,1604,568,176,1606,568,177,1592,575,175,1594,573,175,1596,573,176,1600,571,176,1602,569,176,1606,568,177,1590,576,175,1592,574,175,1596,573,176,1598,571,176,1602,569,176,1604,568,176,1588,576,175,1592,574,175,1594,573,175,1598,572,176,1600,570,176,1602,568,176,1588,577,175,1590,575,175,1592,573,175,1596,572,176,1598,570,176,1602,569,176,1592,575,175,1594,574,175,1596,572,175,1600,571,176,1602,569,176,1606,567,176,1590,576,175,1592,574,175,1596,572,175,1598,570,175,1602,570,176,1604,568,176,1588,575,174,1592,574,175,1594,573,175,1598,571,175,1600,570,176,1602,568,176,1588,576,174,1590,575,175,1592,573,175,1596,571,175,1598,570,175,1602,569,176,1586,576,174,1588,575,174,1592,574,175,1594,572,175,1598,570,175,1600,569,176],"F2x":[1598,575,177,1602,574,178,1604,573,178,1606,571,178,1608,570,178,1610,568,178,1598,575,177,1600,574,177,1602,573,178,1604,572,178,1606,570,178,1610,568,178,1596,576,177,1598,574,177,1600,573,177,1604,572,178,1606,571,178,1608,569,178,1594,576,177,1598,575,177,1600,573,177,1602,573,178,1604,571,178,1606,569,178,1594,577,177,1596,575,177,1598,574,177,1600,572,177,1602,572,178,1606,570,178,1598,576,177,1600,574,177,1602,572,177,1604,571,177,1606,570,178,1610,569,178,1596,576,177,1598,574,177,1600,573,177,1604,571,177,1606,571,178,1608,569,178,1594,575,176,1598,575,177,1600,573,177,1602,572,177,1604,570,177,1606,569,178,1594,576,176,1596,575,177,1598,574,177,1600,572,177,1602,571,177,1606,570,178,1592,577,176,1594,575,176,1596,574,177,1600,573,177,1602,571,177,1604,570,177,1596,575,176,1598,573,176,1600,573,177,1604,571,177,1606,570,177,1608,568,177,1594,576,176,1598,574,176,1600,573,177,1602,572,177,1604,570,177,1606,569,177,1594,576,176,1596,574,176,1598,573,176,1600,572,177,1602,571,177,1606,569,177,1592,577,176,1594,575,176,1596,573,176,1600,573,177,1602,571,177,1604,570,177,1590,577,176,1594,575,176,1596,574,176,1598,572,176,1600,572,177,1602,570,177,1594,575,175,1598,574,176,1600,572,176,1602,571,176,1604,569,176,1606,569,177,1594,575,175,1596,575,176,1598,573,176,1600,571,176,1602,570,176,1606,569,177,1592,576,175,1594,574,175,1596,573,176,1600,572,176,1602,570,176,1604,569,176,1590,576,175,1594,575,175,1596,574,176,1598,572,176,1600,571,176,1602,569,176,1590,577,175,1592,575,175,1594,573,175,1596,573,176,1598,571,176,1602,570,176,1594,575,175,1596,574,175,1598,572,175,1600,572,176,1602,570,176,1606,568,176,1592,576,175,1594,574,175,1596,573,175,1600,572,176,1602,570,176,1604,569,176,1590,576,175,1594,575,175,1596,573,175,1598,571,175,1600,571,176,1602,569,176,1590,577,175,1592,575,175,1594,574,175,1596,572,175,1598,570,175,1602,570,176,1588,576,174,1590,576,175,1592,574,175,1596,573,175,1598,571,175,1600,570,176],"F1x":[1600,574,177,1604,573,178,1606,572,178,1608,570,178,1610,569,178,1612,568,179,1600,574,177,1602,574,178,1604,572,178,1606,571,178,1608,569,178,1612,568,179,1598,575,177,1600,573,177,1602,573,178,1606,571,178,1608,570,178,1610,568,178,1596,575,177,1600,574,177,1602,573,178,1604,572,178,1606,570,178,1608,568,178,1596,576,177,1598,574,177,1600,573,177,1602,572,178,1604,571,178,1608,569,178,1600,575,177,1602,573,177,1604,571,177,1606,571,178,1608,569,178,1612,568,178,1598,575,177,1600,573,177,1602,572,177,1606,571,178,1608,570,178,1610,568,178,1596,575,177,1600,574,177,1602,572,177,1604,571,177,1606,570,178,1608,568,178,1596,576,177,1598,574,177,1600,573,177,1602,571,177,1604,570,177,1608,569,178,1594,576,176,1596,575,177,1598,573,177,1602,572,177,1604,570,177,1606,570,178,1598,574,176,1600,573,177,1602,572,177,1606,570,177,1608,569,177,1610,568,178,1596,575,176,1600,574,177,1602,572,177,1604,571,177,1606,569,177,1608,568,177,1596,575,176,1598,573,176,1600,573,177,1602,571,177,1604,570,177,1608,568,177,1594,576,176,1596,574,176,1598,572,176,1602,572,177,1604,570,177,1606,569,177,1592,576,176,1596,574,176,1598,573,176,1600,572,177,1602,571,177,1604,569,177,1596,575,176,1600,573,176,1602,571,176,1604,570,176,1606,569,177,1608,568,177,1596,575,176,1598,574,176,1600,572,176,1602,570,176,1604,569,176,1608,568,177,1594,575,175,1596,574,176,1598,572,176,1602,571,176,1604,569,176,1606,569,177,1592,575,175,1596,575,176,1598,573,176,1600,571,176,1602,570,176,1604,568,176,1592,576,175,1594,574,175,1596,573,176,1598,572,176,1600,570,176,1604,569,176,1596,574,175,1598,573,175,1600,572,176,1602,571,176,1604,569,176,1608,567,176,1594,575,175,1596,573,175,1598,572,175,1602,571,176,1604,569,176,1606,568,176,1592,575,175,1596,574,175,1598,572,175,1600,571,176,1602,570,176,1604,568,176,1592,576,175,1594,574,175,1596,573,175,1598,571,175,1600,570,176,1604,569,176,1590,576,175,1592,575,175,1594,573,175,1598,572,175,1600,571,176,1602,569,176]};
+const LV={H:{len:[154,145,136,127,118],wt:[99,89,80,72,64],pw:[500,425,360,300,250,200]},
+          F:{len:[147,139,131,123,115],wt:[86,76,67,59,52],pw:[330,305,275,240,200,155]}};
+const BOATS=['8+','4-','4+','2-','4x','4x+','2x','1x'];
+// Hypothèses quand une mesure manque (modifiables en saisissant la vraie valeur)
+const LEVELS=[['elite','Élite',{H:500,F:330}],['club','Club',{H:360,F:240}],['masters','Masters',{H:300,F:200}],['u19','U19',{H:360,F:240}],['u17','U17',{H:300,F:200}]];
+const DEF={H:{len:145,wt:80},F:{len:139,wt:67}};
+const STROKE_PER_HEIGHT=0.80; // estimation grossière : longueur de coup ≈ 0,80 x taille
+const BLADES=[['plain','Smoothie2 / Big Blade',{o:0,i:0,s:0}],['vortex','Smoothie2 Vortex',{o:-1.5,i:0,s:0}],['comp','Comp',{o:-1.5,i:0,s:0}],['fat2','Fat2',{o:-5,i:-1,s:'fat'}]];
+const DISTS=[500,1000,2000];
+let R=Object.assign({sex:'H',boat:'4-',lvl:'masters',blade:'plain',dist:1000,w:'',l:'',h:'',p:'',t:'',aS:'',aO:'',aI:'',hd:''},load('rig',{}));
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:null;};
+const f1=x=>x.toFixed(1).replace('.',',');
+const sg=x=>(x>0?'+':'−')+f1(Math.abs(x));
+const nearest=(arr,v)=>{let b=0;arr.forEach((a,i)=>{if(Math.abs(a-v)<Math.abs(arr[b]-v))b=i;});return b;};
+function parseTime(s){s=String(s).trim().replace(',','.');if(!s)return null;const m=s.match(/^(\d+)[:'](\d{1,2}(?:\.\d+)?)$/);if(m)return +m[1]*60+ +m[2];const x=parseFloat(s);return isFinite(x)&&x>0?x:null;}
+function calc(){
+  const lv=LV[R.sex], scull=R.boat.includes('x');
+  const w=num(R.w), l=num(R.l), h=num(R.h), pIn=num(R.p), t=parseTime(R.t);
+  let pw,pSrc; if(pIn){pw=pIn;pSrc='m';} else if(t){pw=2.8/Math.pow(t/R.dist,3);pSrc='m';} else {pw=LEVELS.find(x=>x[0]===R.lvl)[2][R.sex];pSrc='d';}
+  let len,lSrc; if(l){len=l;lSrc='m';} else if(h){len=h*STROKE_PER_HEIGHT;lSrc='e';} else {len=DEF[R.sex].len;lSrc='d';}
+  const wt=w||DEF[R.sex].wt, wSrc=w?'m':'d';
+  const li=nearest(lv.len,len), wi=nearest(lv.wt,wt), pi=nearest(lv.pw,pw);
+  const g=G[R.sex+R.boat], k=(li*30+wi*6+pi)*3;
+  const base={s:g[k]/10,o:g[k+1]/2,i:g[k+2]/2};
+  const bl=BLADES.find(x=>x[0]===R.blade)[2];
+  const ds=bl.s==='fat'?(scull?-1.5:-1):bl.s;
+  const s=base.s+ds, o=base.o+bl.o, i=base.i+bl.i, ext=o-i;
+  const conf=(pSrc==='m'?1:0)+(wSrc==='m'?1:0)+(lSrc==='m'?1:lSrc==='e'?0.5:0);
+  const out=[];
+  if(len>lv.len[0]+5||len<lv.len[4]-5) out.push('longueur de coup');
+  if(wt>lv.wt[0]+6||wt<lv.wt[4]-6) out.push('poids');
+  if(pw>lv.pw[0]*1.1||pw<lv.pw[5]*0.85) out.push('puissance');
+  return {scull,s,o,i,ext,gear:(ext-2)/(scull?s/2:s),load:ext/i,over:scull?i-s/2:i-s,
+    cell:{len:lv.len[li],wt:lv.wt[wi],pw:lv.pw[pi]},pw,len,wt,pSrc,lSrc,wSrc,conf,out};
+}
+const SRC={m:'mesuré',e:'estimé',d:'par défaut'};
+function chips(el,items,cur,cb){el.innerHTML=items.map(([v,lab])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${lab}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;cb(b.dataset.v);renderR();};}
+function renderR(){
+  store('rig',R);
+  chips($('#cSex'),[['H','Hommes'],['F','Femmes']],R.sex,v=>R.sex=v);
+  chips($('#cBoat'),BOATS.map(b=>[b,b]),R.boat,v=>R.boat=v);
+  chips($('#cLvl'),LEVELS.map(x=>[x[0],x[1]]),R.lvl,v=>R.lvl=v);
+  chips($('#cBlade'),BLADES.map(x=>[x[0],x[1]]),R.blade,v=>R.blade=v);
+  chips($('#cDist'),DISTS.map(d=>[d,d+' m']),R.dist,v=>R.dist=+v);
+  const c=calc(), sp=c.scull?'Entraxe':'Entraxe';
+  $('#lblS').textContent=sp;
+  const n=Math.round(c.conf+0.01), dots='<span class="conf">'+[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')+'</span>';
+  const confTxt=c.conf>=3?'Réglage personnalisé':c.conf>=1.5?'Assez fiable':c.conf>0?'Indicatif':'Standard du niveau';
+  const missing=[c.lSrc!=='m'?'la longueur de coup':null,c.pSrc!=='m'?'la puissance':null,c.wSrc!=='m'?'le poids':null].filter(Boolean);
+  $('#res').innerHTML=`<h3>Réglage conseillé</h3>
+    <div id="big"><div><b>${f1(c.s)}</b><span>${sp} <em>cm</em></span></div><div><b>${f1(c.o)}</b><span>Longueur <em>cm</em></span></div><div><b>${f1(c.i)}</b><span>Levier int. <em>cm</em></span></div></div>
+    <div class="kvs">
+    <div class="kv"><span>Fiabilité</span><span>${dots}${confTxt}</span></div>
+    <div class="kv"><span>Levier extérieur</span><span>${f1(c.ext)} cm</span></div>
+    <div class="kv"><span>Braquet (World Rowing)</span><span>${c.gear.toFixed(2).replace('.',',')}</span></div>
+    <div class="kv"><span>${c.scull?'Levier int. − demi-entraxe':'Levier int. − entraxe'}</span><span>${f1(c.over)} cm</span></div>
+    <div class="kv"><span>Case de la grille</span><span>${c.cell.len} cm · ${c.cell.wt} kg · ${c.cell.pw} W</span></div>
+    <div class="kv"><span>Données</span><span>coup ${Math.round(c.len)} cm (${SRC[c.lSrc]}) · ${Math.round(c.wt)} kg (${SRC[c.wSrc]}) · ${Math.round(c.pw)} W (${SRC[c.pSrc]})</span></div>
+    </div>
+    ${missing.length?`<p class="hint">Pour affiner : mesure ${missing.join(', ')}.</p>`:''}
+    ${c.out.length?`<p class="hint">Hors grille (${c.out.join(', ')}) : la case la plus proche est utilisée.</p>`:''}
+    ${R.lvl==='masters'&&c.scull?'<p class="hint">Masters peu souples : Purcer conseille de ramener « levier int. − demi-entraxe » à 6-7 cm.</p>':''}`;
+  // écart avec le réglage actuel
+  const aS=num(R.aS),aO=num(R.aO),aI=num(R.aI); let h='';
+  const near=d=>Math.abs(d)<0.25;
+  if(aI!=null){const d=c.i-aI;h+=`<div class="todo">${near(d)?'<span class="ok">Collier : rien à changer</span>':`Collier : <b>${sg(d)} cm</b> de levier intérieur (${f1(aI)} → ${f1(c.i)}). ${d>0?'Éloigne le collier de la poignée.':'Rapproche le collier de la poignée.'}`}</div>`;}
+  if(aO!=null){const d=c.o-aO;h+=`<div class="todo">${near(d)?'<span class="ok">Longueur : rien à changer</span>':`Poignée : <b>${sg(d)} cm</b> de longueur (${f1(aO)} → ${f1(c.o)}). ${d>0?'Allonge':'Raccourcis'} l'aviron.`}</div>`;}
+  if(aS!=null){const d=c.s-aS;h+=`<div class="todo">${near(d)?`<span class="ok">${sp} : rien à changer</span>`:`Tolets : <b>${sg(d)} cm</b> ${c.scull?`d'entraxe (${f1(aS)} → ${f1(c.s)}), soit ${f1(Math.abs(d)/2)} cm par côté`:`d'entraxe (${f1(aS)} → ${f1(c.s)})`}. ${d>0?'Écarte':'Resserre'}.`}</div>`;}
+  if(aO!=null&&aI!=null&&aI<aO){const cur=(aO-aI)/aI, pc=(cur/c.load-1)*100;
+    h+=`<div class="todo">Charge aux mains actuelle : ${Math.abs(pc)<0.4?'<span class="ok">équivalente</span>':`<b>${f1(Math.abs(pc))} % ${pc>0?'plus lourde':'plus légère'}</b>`} que le réglage conseillé.</div>`;}
+  $('#gap').innerHTML=h||'<p class="hint">Saisis ton réglage actuel pour obtenir les gestes à faire.</p>';
+  // angle d'attaque à partir de la distance entre les mains (géométrie Clark : r = levier int. − 4 cm)
+  $('#angCard').hidden=!c.scull;
+  if(c.scull){
+    const E=aS??c.s, I=aI??c.i, r=I-4, hd=num(R.hd), src=(aS!=null&&aI!=null)?'ton réglage actuel':(aS!=null||aI!=null)?'ton réglage actuel complété par le conseillé':'le réglage conseillé';
+    const dFor=t=>E-2*r*Math.cos(t*Math.PI/180);
+    const tgt=R.sex==='F'?63:65;
+    let g=`<p class="hint">Bâton à couper pour ${tgt}° : <b>${Math.round(dFor(tgt))} cm</b> · pour 70° : <b>${Math.round(dFor(70))} cm</b> (sur ${src}, entraxe ${f1(E)} / levier int. ${f1(I)}).</p>`;
+    if(hd!=null){
+      const x=(E-hd)/(2*r);
+      if(x<=0||x>=1) g=`<div class="todo">Distance impossible avec entraxe ${f1(E)} et levier int. ${f1(I)} : vérifie la mesure (milieu des mains, en travers du bateau).</div>`+g;
+      else{
+        const th=Math.acos(x)*180/Math.PI, lo=tgt-4;
+        let v;
+        if(th<lo) v=`Attaque courte. D'abord le geste et la souplesse de hanche. Ensuite seulement : <b>levier int. −1 cm</b> avec la planche de pieds vers la poupe ≈ +1° (Clark).`;
+        else if(th<tgt) v=`Un peu court. Cible ${tgt}-70°.`;
+        else if(th<=71) v=`<span class="ok">Dans la cible (${tgt}-70°).</span>`;
+        else v=`Attaque très longue. Vérifie que le dégagé reste vers 42° ; sinon <b>levier int. +1 cm</b> avec la planche vers la proue ≈ −1°.`;
+        g=`<div class="todo">Angle d'attaque : <b>${Math.round(th)}°</b>. ${v}</div>`+g;
+      }
+    }
+    $('#ang').innerHTML=g+'<p class="hint">Mesure à faire en position d\'attaque réelle, à l\'arrêt sur le ponton ou sur l\'eau. Précision ± 1 à 2°. Repère Clark : 89 cm ≈ 65° sur 160 / 88.</p>';
+  }
+}
+[['iW','w'],['iL','l'],['iH','h'],['iP','p'],['iT','t'],['aS','aS'],['aO','aO'],['aI','aI'],['iHd','hd']].forEach(([id,k])=>{const el=$('#'+id);el.value=R[k]||'';el.addEventListener('input',()=>{R[k]=el.value;renderR();});});
+function fillInputs(){[['iW','w'],['iL','l'],['iH','h'],['iP','p'],['iT','t'],['aS','aS'],['aO','aO'],['aI','aI'],['iHd','hd']].forEach(([id,k])=>{$('#'+id).value=R[k]||'';});}
+function sheetText(){const c=calc(),sp=c.scull?'Entraxe':'Entraxe';return `${$('#saveName').value||'Réglage'} — ${R.sex==='H'?'Hommes':'Femmes'} ${R.boat}, ${BLADES.find(x=>x[0]===R.blade)[1]}\n${sp} ${f1(c.s)} cm · Longueur ${f1(c.o)} cm · Levier int. ${f1(c.i)} cm · Levier ext. ${f1(c.ext)} cm\nBraquet ${c.gear.toFixed(2).replace('.',',')} · case Purcer ${c.cell.len} cm / ${c.cell.wt} kg / ${c.cell.pw} W`;}
+$('#copyR').onclick=()=>{try{navigator.clipboard.writeText(sheetText()).then(()=>toast('Copié'),()=>toast('Copie impossible'));}catch(e){toast('Copie impossible');}};
+$('#clearR').onclick=()=>{['w','l','h','p','t','aS','aO','aI','hd'].forEach(k=>R[k]='');fillInputs();renderR();};
+// sous-onglets
+document.querySelectorAll('#rsub button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rsub button').forEach(x=>x.classList.toggle('on',x===b));['calc','diag','steps','mine'].forEach(k=>$('#r-'+k).classList.toggle('on',k===b.dataset.r));if(b.dataset.r==='mine')renderMine();});
+// Mes bateaux
+let mine=load('rigs',[]);
+function renderMine(){
+  $('#r-mine').innerHTML=mine.length?mine.map((m,i)=>`<div class="saved"><div><b>${esc(m.name)}</b><span>${m.R.sex==='H'?'H':'F'} ${esc(m.R.boat)} · ${esc(m.sum)} · ${esc(m.date)}</span></div><button data-i="${i}" data-a="open">Ouvrir</button><button class="x" data-i="${i}" data-a="del">✕</button></div>`).join('')
+    :'<p class="hint" style="padding:30px 10px;text-align:center;font-size:15px">Aucun réglage enregistré.<br>Dans « Calcul », donne un nom puis « Enregistrer ».</p>';
+}
+$('#r-mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.a==='open'){R=Object.assign({},R,mine[i].R);$('#saveName').value=mine[i].name;fillInputs();renderR();document.querySelector('#rsub button[data-r="calc"]').click();}
+  else{mine.splice(i,1);store('rigs',mine);renderMine();}};
+$('#saveBtn').onclick=()=>{const name=$('#saveName').value.trim();if(!name){toast('Donne un nom');return;}const c=calc(),d=new Date();
+  const e={name,R:Object.assign({},R),sum:`${f1(c.s)} / ${f1(c.o)} / ${f1(c.i)}`,date:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+  const j=mine.findIndex(m=>m.name===name);if(j>=0)mine[j]=e;else mine.unshift(e);store('rigs',mine);toast('Enregistré');};
+// Diagnostic par symptôme
+const DIAG=[
+ ['Un rameur sort sa pelle avant les autres','Équipage calé à l\'attaque, technique correcte. Par pas de 0,5 cm :<br><b>Rameur à coup long</b> : augmente son levier extérieur.<br><b>Rameur à coup court</b> : réduis son entraxe.','Purcer, réglage individuel'],
+ ['Un rameur sort sa pelle après les autres','Par pas de 0,5 cm :<br><b>Rameur à coup long</b> : augmente son entraxe.<br><b>Rameur à coup court</b> : réduis son levier extérieur.','Purcer, réglage individuel'],
+ ['L\'équipage ne tient pas la cadence de course','Charge probablement trop lourde : l\'équipage fatigue et précipite la coulisse.<br><b>Raccourcis le levier extérieur de 0,5 à 1 cm</b> (poignée), ou élargis l\'entraxe de 0,5 cm en ajustant le levier intérieur.<br>Vérifie d\'abord que la technique n\'est pas en cause.','Purcer, charge'],
+ ['Les pelles « déchirent » l\'eau, le bateau avance peu par coup','Charge trop légère : les pales bougent dans l\'eau au lieu de faire avancer le bateau.<br><b>Allonge le levier extérieur de 0,5 à 1 cm</b>, ou resserre l\'entraxe de 0,5 cm.','Purcer, charge'],
+ ['Un aviron passe la perpendiculaire avant les autres','Angle d\'attaque trop faible pour ce rameur.<br><b>Recule sa planche de pieds vers la poupe.</b> Vérifie la position des mains au dégagé, et au besoin le levier intérieur.','Purcer, placement du coup'],
+ ['Un aviron passe la perpendiculaire après les autres','Angle d\'attaque trop grand.<br><b>Avance sa planche de pieds vers la proue.</b> Vérifie qu\'il ne s\'allonge pas trop sur l\'avant.','Purcer, placement du coup'],
+ ['La pelle plonge trop profond','Pitch insuffisant. <b>Ajoute 1° de pitch</b> au tolet (bagues).<br>Repères : 4° au tolet avec une pelle à 0° ; pitch total de 2° à 8°.','Purcer ; World Rowing'],
+ ['La pelle ressort ou « lave » en fin de coup','Trop de pitch. <b>Retire 1° de pitch</b> au tolet. Vérifie aussi que le rameur tire bien à l\'horizontale.','Purcer'],
+ ['Les mains se gênent au croisement (couple)','Levier intérieur trop grand par rapport à l\'entraxe.<br>Repère Purcer : levier int. = demi-entraxe + 6 à 9 cm. <b>Masters peu souples : 6 à 7 cm.</b>','Purcer'],
+ ['Manche trop haut ou trop bas au dégagé','Règle la <b>hauteur de nage</b> : 15 à 18 cm au-dessus du siège. Pelle à plat sur l\'eau, le manche arrive au bas du sternum.<br>En couple, tribord 1 cm plus haut que bâbord.','Purcer'],
+ ['Talons qui décollent beaucoup, cheville raide','Baisse l\'<b>angle de la planche de pieds</b> : 38 à 42° au lieu de 42 à 45°.<br>Le talon ne doit pas monter de plus de 6 cm à l\'attaque et doit reprendre appui avant que le genou passe 90°.','Purcer'],
+ ['Vent de face fort','Si les temps sont plus de 10 % plus lents : <b>levier extérieur −1 à −1,5 cm</b>, ou une cale de collier (CLAM) par aviron.','Purcer, conditions'],
+ ['Vent arrière fort','Si les temps sont plus de 10 % plus rapides : <b>levier extérieur +1 à +1,5 cm</b>. Astuce : cales de collier posées à l\'échauffement, retirées avant la course.','Purcer, conditions'],
+ ['Eau agitée, les pelles touchent au retour','<b>Remonte la hauteur de nage de 0,5 à 1 cm.</b> Ne change rien tant que le retour n\'est pas gêné.','Purcer, conditions'],
+ ['Un rameur est nettement plus fort ou plus faible','Au-delà de 4 % d\'écart avec la moyenne de l\'équipage au 2000 m ergo, Purcer conseille de le placer dans un autre bateau plutôt que de compenser au réglage.','Purcer, réglage individuel']];
+$('#r-diag').innerHTML='<p class="lead">Touche un constat. Une seule modification à la fois, puis vérifie sur l\'eau.</p>'+DIAG.map(d=>`<details class="dg"><summary>${d[0]}</summary><div>${d[1]}<em>${d[2]}</em></div></details>`).join('');
+// Ordre de réglage
+const STEPS=[['Position du portant','Compatible avec la place des pieds.'],['Entraxe','En couple : tolets à égale distance de l\'axe, au millimètre.'],['Angles de l\'axe du tolet','Simple vérification.'],['Pitch au tolet','4° avec une pelle à 0° ; ajuster avec les bagues.'],['Hauteur de nage','15 à 18 cm au-dessus du siège ; tribord +1 cm en couple.'],['Avant de coulisse','Position du siège à l\'attaque + 2 cm.'],['Planche de pieds','Hauteur, angle (42°, de 38 à 45°), ouverture des chaussures.'],['Position de la planche de pieds','Fixe l\'angle d\'attaque et le placement du coup.'],['Longueur d\'aviron, puis levier intérieur','Toujours la longueur avant le collier.']];
+$('#r-steps').innerHTML='<p class="lead">Ordre de réglage Purcer : bateau de niveau sur tréteaux, puis dans cet ordre.</p>'+STEPS.map((s,i)=>`<label class="step"><input type="checkbox"><div><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div></label>`).join('')+'<p class="hint">Serrages avant chaque sortie. Vérification complète toutes les deux semaines.</p>';
+renderR();
+
+// ---------- SIGNALER (problème matériel, même base que le cahier de sortie) ----------
+const SB_URL='https://oxztmqkucrioplkoxpml.supabase.co', SB_KEY='sb_publishable_HCWb1x67m0hIt4ETptho5Q_HqZ7bzAn', SB_LS='aunl_pilotage';
+const ZONES=['Coque','Portant','Dame de nage','Siège / roulettes','Planche de pieds','Safran / barre','Dérive','Pelle','Autre'];
+let SS={jeton:null,nom:null};try{Object.assign(SS,JSON.parse(localStorage.getItem(SB_LS)||'{}'));}catch(e){}
+let sVue='new', sParc=null, sFiltre='pb', sRech='';
+const sNeuf=()=>({b:null,q:'',zone:null,desc:'',bloq:false,photo:null,deja:null,envoi:false,fini:null});
+let SF=sNeuf();
+const ex=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plat=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const quand=d=>d?new Date(d).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const sBody=()=>$('#sBody');
+
+async function rpc(fn,args={}){
+  let r;
+  try{ r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(fn==='pilotage_connexion'?args:{p_jeton:SS.jeton,...args})}); }
+  catch(e){ throw new Error(navigator.onLine===false?'Pas de réseau : rien n\'est parti, réessaie.':'Serveur injoignable : réessaie dans un instant.'); }
+  const t=await r.text(); let d=null; try{d=t?JSON.parse(t):null;}catch(e){d=t;}
+  if(!r.ok){ const m=(d&&d.message)||('Erreur '+r.status); if(/Session expirée/.test(m)){SS={jeton:null};try{localStorage.removeItem(SB_LS);}catch(e){} } throw new Error(m); }
+  return d;
+}
+function etat(b){
+  if(b.statut==='hs'||b.bloque) return ['Bloqué','ko'];
+  if(b.statut==='atelier') return ['Atelier','at'];
+  if(b.sur_l_eau) return ["Sur l'eau",'eau'];
+  if(b.statut==='prete') return ['Prêté',''];
+  if(b.ouverts>0) return [b.ouverts+' à voir','at'];
+  return ['En service','ok'];
+}
+const tag=b=>{const [l,c]=etat(b);return `<span class="tag ${c}">${ex(l)}</span>`;};
+const desc=b=>[b.type,b.repere?'n° '+b.repere:null,b.prive?'privé':null].filter(Boolean).join(' · ');
+async function parc(force){ if(sParc&&!force) return sParc; sParc=(await rpc('pilotage_parc')).filter(b=>b.statut!=='inactif'); return sParc; }
+
+document.querySelectorAll('#ssub button').forEach(b=>b.onclick=()=>{ if(b.dataset.s==='new'&&SF.fini) SF=sNeuf(); sGo(b.dataset.s); });
+function sGo(v){
+  sVue=v; document.querySelectorAll('#ssub button').forEach(b=>b.classList.toggle('on',b.dataset.s===v));
+  sBody().scrollTop=0;
+  if(!SS.jeton) return sLogin();
+  ({new:sNew,parc:sParcVue,mes:sMes})[v]();
+}
+
+function sLogin(msg){
+  sBody().innerHTML=`<div class="card"><h3>Connexion <span>même nom et code que le site de pilotage</span></h3>
+    ${msg?`<p class="hint" style="color:var(--bad);margin:0 0 10px">${ex(msg)}</p>`:''}
+    <form id="sLog" style="display:flex;flex-direction:column;gap:10px">
+      <input class="tx" id="sN" autocomplete="username" placeholder="Prénom" required>
+      <input class="tx" id="sC" type="password" autocomplete="current-password" placeholder="Code" required>
+      <div class="row" style="padding:4px 0 0"><button class="btn orange" type="submit">Se connecter</button></div>
+    </form></div>`;
+  $('#sLog').onsubmit=async e=>{ e.preventDefault(); const b=e.target.querySelector('button'); b.disabled=true;
+    try{ const r=await rpc('pilotage_connexion',{p_nom:$('#sN').value,p_code:$('#sC').value});
+      if(r.erreur){ sLogin(r.erreur); return; }
+      SS={jeton:r.jeton,nom:r.nom,role:r.role}; try{localStorage.setItem(SB_LS,JSON.stringify(SS));}catch(e){} sGo(sVue);
+    }catch(err){ toast(err.message); b.disabled=false; } };
+}
+
+async function sNew(){
+  if(SF.fini) return sFait();
+  if(!SF.b){
+    sBody().innerHTML=`<div class="card"><h3>Quel bateau ?</h3><input class="tx" id="sQ" type="search" autocomplete="off" placeholder="Nom ou numéro" value="${ex(SF.q)}"><div id="sRes"><p class="vide">Chargement…</p></div></div>`;
+    $('#sQ').oninput=e=>{SF.q=e.target.value;sListe();};
+    try{ await parc(); sListe(); }catch(e){ $('#sRes').innerHTML=`<p class="vide">${ex(e.message)}</p>`; }
+    return;
+  }
+  const b=SF.b;
+  sBody().innerHTML=`<div class="pick"><div><b>${ex(b.nom)}</b><span>${ex(desc(b))}</span></div>${tag(b)}<button class="btn small" id="sChg">Changer</button></div>
+    <div id="sDeja"></div>
+    <div class="card"><h3>Où ?</h3><div class="chips" id="sZ">${ZONES.map(z=>`<button data-z="${ex(z)}" class="${SF.zone===z?'on':''}">${ex(z)}</button>`).join('')}</div></div>
+    <div class="card"><h3>Le problème</h3><textarea class="tx" id="sD" placeholder="Ex. : fissure sur le bordé tribord, au niveau du siège">${ex(SF.desc)}</textarea>
+      <label class="step" style="border-bottom:0"><input type="checkbox" id="sB" ${SF.bloq?'checked':''}><div><b>Bateau inutilisable</b><span>Le bloque sur la tablette jusqu'à sa réparation.</span></div></label>
+      <div id="sPh"></div></div>
+    <div class="row" style="padding:14px 0 0"><button class="btn orange" id="sEnv">${SF.bloq?'Envoyer et bloquer':'Envoyer'}</button></div>`;
+  $('#sChg').onclick=()=>{SF.b=null;SF.deja=null;sNew();};
+  $('#sZ').onclick=e=>{const z=e.target.closest('button');if(!z)return;SF.zone=SF.zone===z.dataset.z?null:z.dataset.z;$('#sZ').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.z===SF.zone));};
+  $('#sD').oninput=e=>SF.desc=e.target.value;
+  $('#sB').onchange=e=>{SF.bloq=e.target.checked;$('#sEnv').textContent=SF.bloq?'Envoyer et bloquer':'Envoyer';};
+  $('#sEnv').onclick=sEnvoyer;
+  sPhoto(); sDeja();
+}
+function sListe(){
+  const q=plat(SF.q.trim()); let l=sParc||[];
+  if(q) l=l.filter(b=>plat(b.nom).split(/[\s.'-]+/).some(m=>m.startsWith(q))||plat(b.nom).includes(q)||String(b.repere||'').toLowerCase().startsWith(q));
+  const z=$('#sRes'); if(!z) return;
+  z.innerHTML=l.length?l.slice(0,40).map(b=>`<button class="bt" data-id="${ex(b.id)}"><div><b>${ex(b.nom)}</b><span>${ex(desc(b))}</span></div>${tag(b)}</button>`).join('')+(l.length>40?'<p class="vide">… tape quelques lettres pour affiner</p>':''):'<p class="vide">Aucun bateau trouvé</p>';
+  z.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>sChoisir(x.dataset.id));
+}
+function sChoisir(id){
+  SF.b=sParc.find(b=>b.id===id); SF.deja=null; sGo('new');
+  rpc('pilotage_bateau',{p_id:id}).then(d=>{SF.deja=(d.signalements||[]).filter(g=>g.statut==='ouvert'||g.statut==='en_cours');sDeja();}).catch(()=>{});
+}
+function sDeja(){
+  const z=$('#sDeja'); if(!z) return;
+  z.innerHTML=SF.deja&&SF.deja.length?`<div class="todo" style="margin-top:12px"><b>Déjà signalé</b> : vérifie que ce n'est pas le même problème.<br>${SF.deja.map(g=>`· ${ex(g.description)} <span style="color:var(--dim)">(${ex(quand(g.cree_le))}${g.bloquant?', bloquant':''})</span>`).join('<br>')}</div>`:'';
+}
+function sPhoto(){
+  const z=$('#sPh'); if(!z) return;
+  if(SF.photo){ z.innerHTML=`<div class="ph"><img src="${SF.photo}" alt="Photo du problème"><button class="btn small" id="sPx">Retirer</button></div>`; $('#sPx').onclick=()=>{SF.photo=null;sPhoto();}; return; }
+  z.innerHTML=`<label class="btn" style="display:block;text-align:center;margin-top:10px">Ajouter une photo<input type="file" accept="image/*" id="sPi" style="display:none"></label>`;
+  $('#sPi').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{SF.photo=await reduire(f);sPhoto();}catch(err){toast('Photo illisible');}};
+}
+function reduire(file,max=1280,q0=.72){
+  return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=q0,d=c.toDataURL('image/jpeg',q);while(d.length>1400000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q);}ok(d);};
+    img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('image'));};img.src=u;});
+}
+async function sEnvoyer(){
+  const t=(SF.desc||'').trim(); if(!t){toast('Décris le problème');$('#sD').focus();return;}
+  if(SF.envoi) return; SF.envoi=true; const bt=$('#sEnv'); bt.disabled=true; bt.textContent='Envoi…';
+  const description=SF.zone&&SF.zone!=='Autre'?SF.zone+' : '+t:t; let id;
+  try{ id=await rpc('pilotage_signalement_enregistrer',{p_data:{bateau_id:SF.b.id,description,bloquant:SF.bloq}}); }
+  catch(e){ SF.envoi=false; bt.disabled=false; bt.textContent='Réessayer'; toast(e.message); return; }
+  let pOk=true; if(SF.photo){ try{ await rpc('pilotage_signalement_photo_ajouter',{p_id:id,p_data:SF.photo}); }catch(e){ pOk=false; } }
+  SF.fini={id,nom:SF.b.nom,bloq:SF.bloq,photo:SF.photo,pOk}; SF.envoi=false; sParc=null; sFait();
+}
+function sFait(){
+  const r=SF.fini;
+  sBody().innerHTML=`<div class="fait"><b><span class="hl">Signalement envoyé</span></b><p>${ex(r.nom)}${r.bloq?' est maintenant <b style="display:inline;font:inherit;color:var(--bad)">bloqué</b> sur la tablette.':' : la commission matériel est prévenue.'}</p></div>
+    ${r.photo&&!r.pOk?`<div class="todo">La photo n'est pas partie (réseau). Le signalement, lui, est enregistré.<div class="row" style="padding:8px 0 0"><button class="btn small" id="sRe">Renvoyer la photo</button></div></div>`:''}
+    <div class="row" style="padding:16px 0 0"><button class="btn orange" id="sNv">Signaler autre chose</button></div>
+    <div class="row" style="padding:0"><button class="btn" id="sVp">Voir le parc</button></div>`;
+  $('#sNv').onclick=()=>{SF=sNeuf();sGo('new');};
+  $('#sVp').onclick=()=>{SF=sNeuf();sGo('parc');};
+  const re=$('#sRe'); if(re) re.onclick=async()=>{re.disabled=true;try{await rpc('pilotage_signalement_photo_ajouter',{p_id:r.id,p_data:r.photo});r.pOk=true;toast('Photo envoyée');sFait();}catch(e){re.disabled=false;toast(e.message);}};
+}
+
+async function sParcVue(){
+  sBody().innerHTML=`<div class="card"><input class="tx" id="sPq" type="search" autocomplete="off" placeholder="Chercher un bateau" value="${ex(sRech)}"><div class="chips" id="sPf" style="margin-top:10px"></div><div id="sPl"><p class="vide">Chargement…</p></div></div>
+    <div class="row" style="padding:12px 0 0"><button class="btn" id="sRf">Actualiser</button></div>`;
+  $('#sPq').oninput=e=>{sRech=e.target.value;sParcListe();};
+  $('#sRf').onclick=async()=>{try{await parc(true);sParcListe();toast('À jour');}catch(e){toast(e.message);}};
+  try{ await parc(true); sParcListe(); }catch(e){ $('#sPl').innerHTML=`<p class="vide">${ex(e.message)}</p>`; }
+}
+function sParcListe(){
+  const p=sParc||[], pb=b=>b.statut==='hs'||b.statut==='atelier'||b.bloque||b.ouverts>0;
+  const F={pb:['À problème',pb],eau:["Sur l'eau",b=>b.sur_l_eau],dispo:['Dispo',b=>!pb(b)&&!b.sur_l_eau&&b.statut==='en_service'],tous:['Tous',()=>true]};
+  $('#sPf').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button data-f="${k}" class="${sFiltre===k?'on':''}">${l} ${p.filter(f).length}</button>`).join('');
+  $('#sPf').onclick=e=>{const b=e.target.closest('button');if(!b)return;sFiltre=b.dataset.f;sParcListe();};
+  const q=plat(sRech.trim()); let l=p.filter(F[sFiltre][1]);
+  if(q) l=l.filter(b=>plat(b.nom).includes(q)||String(b.repere||'').toLowerCase().startsWith(q)||plat(b.type).startsWith(q));
+  const o=b=>b.statut==='hs'||b.bloque?0:b.statut==='atelier'?1:b.ouverts>0?2:3; l.sort((a,b)=>o(a)-o(b)||a.nom.localeCompare(b.nom,'fr'));
+  $('#sPl').innerHTML=l.length?l.map(b=>`<button class="bt" data-b="${ex(b.id)}"><div><b>${ex(b.nom)}</b><span>${ex(desc(b))}${b.motif&&(b.statut==='hs'||b.statut==='atelier')?' · '+ex(b.motif):''}</span></div>${tag(b)}</button>`).join(''):`<p class="vide">${sFiltre==='pb'?'Aucun bateau à problème':'Aucun bateau'}</p>`;
+  $('#sPl').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>sFiche(x.dataset.b));
+}
+async function sFiche(id){
+  const b=sParc.find(x=>x.id===id), v=document.createElement('div'); v.className='sheet';
+  v.innerHTML=`<div><div class="pick" style="padding-top:0"><div><b>${ex(b.nom)}</b><span>${ex(desc(b))}</span></div>${tag(b)}</div>
+    ${b.motif&&(b.statut==='hs'||b.statut==='atelier')?`<div class="kv"><span>Motif</span><span>${ex(b.motif)}</span></div>`:''}
+    <div id="sFs"><p class="vide">Chargement…</p></div>
+    <div class="row"><button class="btn" id="sFf">Fermer</button><button class="btn orange" id="sFg">Signaler</button></div></div>`;
+  document.body.appendChild(v);
+  const fermer=()=>v.remove(); v.onclick=e=>{if(e.target===v)fermer();};
+  v.querySelector('#sFf').onclick=fermer;
+  v.querySelector('#sFg').onclick=()=>{fermer();SF=sNeuf();sChoisir(id);};
+  try{ const d=await rpc('pilotage_bateau',{p_id:id}); const o=(d.signalements||[]).filter(g=>g.statut==='ouvert'||g.statut==='en_cours');
+    v.querySelector('#sFs').innerHTML=o.length?`<div class="card"><h3>Problèmes en cours</h3>${o.map(g=>`<div class="todo" style="margin-bottom:6px">${ex(g.description)}<br><span style="color:var(--dim);font-size:13px">${ex(quand(g.cree_le))}${g.cree_par?' · '+ex(g.cree_par):''}${g.bloquant?' · bloquant':''}${g.statut==='en_cours'?' · en réparation':''}${g.photo?' · photo':''}</span></div>`).join('')}</div>`:'<p class="lead">Aucun problème en cours.</p>';
+  }catch(e){ v.querySelector('#sFs').innerHTML=`<p class="vide">${ex(e.message)}</p>`; }
+}
+
+async function sMes(){
+  sBody().innerHTML=`<div class="card"><h3>Mes derniers signalements ${SS.nom?`<span>${ex(SS.nom)}</span>`:''}</h3><div id="sMl"><p class="vide">Chargement…</p></div></div>
+    <div class="row" style="padding:12px 0 0"><button class="btn" id="sDeco">Se déconnecter</button></div>`;
+  $('#sDeco').onclick=()=>{rpc('pilotage_deconnexion').catch(()=>{});SS={jeton:null};try{localStorage.removeItem(SB_LS);}catch(e){}sParc=null;SF=sNeuf();sGo('new');};
+  try{ const l=await rpc('pilotage_mes_signalements'), st={ouvert:['À traiter','at'],en_cours:['En réparation','eau'],repare:['Réparé','ok'],annule:['Annulé','']};
+    $('#sMl').innerHTML=l.length?l.map(g=>{const [t,c]=st[g.statut]||[g.statut,''];return `<div class="bt"><div><b>${ex(g.bateau)}</b><span>${ex(g.description)}</span><span>${ex(quand(g.cree_le))}${g.bloquant?' · bloquant':''}${g.photo?' · photo':''}</span></div><span class="tag ${c}">${ex(t)}</span></div>`;}).join(''):'<p class="vide">Rien signalé pour l\'instant.</p>';
+  }catch(e){ $('#sMl').innerHTML=`<p class="vide">${ex(e.message)}</p>`; }
+}
+if(tab==='S') sGo(sVue);
+
+// ---------- écran allumé ----------
+let wl=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}}
+document.addEventListener('pointerdown',keepAwake,{once:false});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake();});
+
+// ---------- PWA ----------
+if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
+</script>
+</body>
+</html>

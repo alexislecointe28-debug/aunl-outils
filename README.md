@@ -43,7 +43,7 @@ Adresse : https://aunl-outils.vercel.app/signaler/ — à installer sur l'écran
 - Mêmes comptes et même session que le site de pilotage (rôle encadrant suffisant).
 - Écrans : **Signaler** (recherche du bateau, zone, description, bloquant, photo), **État du parc** (bateaux bloqués / atelier / sur l'eau / disponibles, problèmes en cours), **Mes envois** (10 derniers signalements et leur statut).
 - Les photos sont réduites dans le téléphone (JPEG 1280 px) et stockées en base (`signalement_photos`), visibles dans l'éditeur de réparation du pilotage.
-- Variante perso **AUNL** : https://aunl-outils.vercel.app/aunl/ (même page servie en mode « aunl » : onglet Cadencemètre en plus, en-tête rouge et logo du club, icônes dans `aunl/`).
+- App perso **AUNL** : https://aunl-outils.vercel.app/aunl/ (dossier `aunl/`) — reprise de l'app « Cadence & Chronos » (Cadence, Chronos, Réglages) avec un onglet Signaler en plus, logo du club, hors-ligne via `aunl/sw.js`.
 - Base : `sql/10_photos_signalement.sql`. Chaque signalement déclenche l'alerte WhatsApp « matériel » existante.
 
 ## Alertes WhatsApp
