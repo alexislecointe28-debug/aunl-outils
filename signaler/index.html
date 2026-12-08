@@ -430,7 +430,7 @@ async function vueEnvois() {
 }
 
 // ───────── démarrage ─────────
-document.querySelectorAll('nav.bas button').forEach(b => b.onclick = () => aller(b.dataset.v));
+document.querySelectorAll('nav.bas button').forEach(b => b.onclick = () => { if (b.dataset.v === 'signaler' && F.fini) F = nouveauForm(); aller(b.dataset.v); });
 $('#deco').onclick = () => { if (confirm('Se déconnecter ?')) deconnecter(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.jeton && vue === 'parc') vueParc(); });
 
