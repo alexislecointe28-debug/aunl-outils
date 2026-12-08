@@ -1,5 +1,26 @@
 {
   "headers": [
-    { "source": "/(.*)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/aunl",
+      "destination": "/aunl/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/aunl/",
+      "destination": "/signaler/index.html"
+    }
   ]
 }

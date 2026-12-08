@@ -73,16 +73,40 @@ nav.bas button.on .i{transform:scale(1.1)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));background:#111827;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;display:none;z-index:30;max-width:92vw}
 #toast.e{background:var(--red)}
 .vide{padding:16px 4px;color:var(--mute);text-align:center}
+body.aunl header{background:#B22234}
+body.aunl header .s{color:#FBD5DA}
+.logo{height:34px;width:auto;display:none}
+body.aunl .logo{display:block}
+.marque{display:flex;align-items:center;gap:10px}
+body.sombre{background:#0f172a}
+body.sombre nav.bas{background:#0f172a;border-top-color:#1e293b}
+body.sombre nav.bas button{color:#64748b}
+body.sombre nav.bas button.on{color:#f1f5f9}
+.cad{display:flex;flex-direction:column;min-height:calc(100dvh - 190px);color:#f1f5f9;user-select:none;-webkit-user-select:none}
+.cad .haut{display:flex;justify-content:space-between;align-items:center}
+.cad .haut .sub{font-size:13px;color:#64748b}
+.cad .raz{background:#1e293b;border:1px solid #334155;border-radius:8px;color:#94a3b8;padding:7px 12px;font-size:13px;font-weight:600}
+.cad .zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 0}
+.cad .spm{font-size:clamp(96px,28vw,140px);font-weight:900;line-height:1;letter-spacing:-4px;font-variant-numeric:tabular-nums;color:#f1f5f9}
+.cad .lbl{font-size:14px;font-weight:600;color:#64748b;letter-spacing:2px;text-transform:uppercase}
+.cad .bdg{margin-top:4px;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:700;border:1px solid #334155;color:#475569;background:#1e293b}
+.cad .info{font-size:12px;color:#475569}
+.cad .hist{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding-bottom:12px;min-height:30px}
+.cad .hist div{background:#1e293b;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;color:#64748b;font-variant-numeric:tabular-nums}
+.cad .hist div.on{color:#f1f5f9;background:#334155}
+.cad .tap{height:clamp(110px,24vw,140px);border-radius:20px;border:1px solid #334155;background:#1e293b;color:#94a3b8;font-size:28px;font-weight:900;position:relative;overflow:hidden;touch-action:manipulation}
+.cad .tap:active{transform:scale(.97)}
 .installer{background:var(--blubg);border:2px solid #C7D2FE;border-radius:12px;padding:12px;font-size:14px;color:var(--blutx);display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 </style>
 </head>
 <body>
 <header>
-  <div><div class="t">Signaler · AUNL</div><div class="s" id="qui"></div></div>
+  <div class="marque"><img class="logo" id="logo" alt=""><div><div class="t" id="titre">Signaler · AUNL</div><div class="s" id="qui"></div></div></div>
   <button class="hbtn" id="deco" style="display:none">Déconnexion</button>
 </header>
 <main id="app"></main>
 <nav class="bas" id="nav" style="display:none">
+  <button data-v="cadence" id="ncad" style="display:none"><span class="i">🎯</span>Cadence</button>
   <button data-v="signaler"><span class="i">⚠️</span>Signaler</button>
   <button data-v="parc"><span class="i">🚣</span>État du parc</button>
   <button data-v="envois"><span class="i">🗂️</span>Mes envois</button>
@@ -94,11 +118,21 @@ const SUPA_KEY = 'sb_publishable_HCWb1x67m0hIt4ETptho5Q_HqZ7bzAn';
 const LS = 'aunl_pilotage';           // même session que le site de pilotage
 const ZONES = ['Coque', 'Portant', 'Dame de nage', 'Siège / roulettes', 'Planche de pieds', 'Safran / barre', 'Dérive', 'Pelle', 'Autre'];
 
+const AUNL = location.pathname.startsWith('/aunl');   // app perso : Cadence + Signaler
+if (AUNL) {
+  document.body.classList.add('aunl');
+  document.title = 'AUNL';
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'AUNL';
+  document.querySelector('meta[name="theme-color"]').content = '#B22234';
+  document.getElementById('titre').textContent = 'AUNL';
+  document.getElementById('logo').src = 'lion-blanc.png';
+  document.getElementById('ncad').style.display = '';
+}
 let S = { jeton: null, nom: null, role: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
 let PARC = null;
 let F = nouveauForm();
-let vue = 'signaler';
+let vue = AUNL ? (localStorage.getItem('aunl_vue') || 'cadence') : 'signaler';
 let filtreParc = 'pb', rechParc = '';
 
 function nouveauForm() { return { bateau: null, q: '', desc: '', zone: null, bloquant: false, photo: null, existants: null, envoi: false, fini: null }; }
@@ -153,7 +187,8 @@ async function chargerParc(force) {
 
 // ───────── connexion ─────────
 function ecranConnexion(msg) {
-  $('#nav').style.display = 'none'; $('#deco').style.display = 'none'; $('#qui').textContent = '';
+  $('#nav').style.display = AUNL ? '' : 'none'; $('#deco').style.display = 'none'; $('#qui').textContent = '';
+  document.body.classList.remove('sombre');
   $('#app').innerHTML = `
     <div class="card">
       <h2>Connexion</h2>
@@ -180,28 +215,80 @@ function ecranConnexion(msg) {
 function deconnecter(expire) {
   if (S.jeton && !expire) rpc('pilotage_deconnexion').catch(() => {});
   S = { jeton: null }; localStorage.removeItem(LS); PARC = null; F = nouveauForm();
+  if (AUNL && vue === 'cadence') { $('#deco').style.display = 'none'; $('#qui').textContent = ''; return; }
   ecranConnexion(expire ? 'Session expirée : reconnecte-toi.' : null);
 }
 
 function demarrer() {
-  $('#qui').textContent = S.nom || '';
-  $('#deco').style.display = ''; $('#nav').style.display = '';
+  $('#qui').textContent = S.jeton ? (S.nom || '') : '';
+  $('#deco').style.display = S.jeton ? '' : 'none'; $('#nav').style.display = '';
   aller(vue);
 }
 
 function aller(v) {
   vue = v;
+  if (AUNL) localStorage.setItem('aunl_vue', v);
   document.querySelectorAll('nav.bas button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.body.classList.toggle('sombre', v === 'cadence');
   window.scrollTo(0, 0);
+  if (v === 'cadence') return vueCadence();
+  if (!S.jeton) return ecranConnexion();
   ({ signaler: vueSignaler, parc: vueParc, envois: vueEnvois })[v]();
 }
+
+// ───────── Cadencemètre (repris de l'app Cadence) ─────────
+const CAD = { taps: [], hist: [], FEN: 3 };
+const CAD_ZONES = [
+  { max: 18,  label: 'Repos · < 18',    color: '#4ade80', bg: '#4ade8020', border: '#4ade8040' },
+  { max: 22,  label: 'B1 · Endurance',  color: '#4ade80', bg: '#4ade8020', border: '#4ade8040' },
+  { max: 26,  label: 'B2 · Soutenu',    color: '#0ea5e9', bg: '#0ea5e920', border: '#0ea5e940' },
+  { max: 32,  label: 'Seuil',           color: '#f59e0b', bg: '#f59e0b20', border: '#f59e0b40' },
+  { max: 999, label: 'Sprint · Compét', color: '#ef4444', bg: '#ef444420', border: '#ef444440' },
+];
+function vueCadence() {
+  $('#app').innerHTML = `<div class="cad">
+    <div class="haut"><div class="sub">Tape le bouton au rythme des coups</div><button class="raz" id="craz">Réinitialiser</button></div>
+    <div class="zone"><div class="spm" id="cspm">--</div><div class="lbl">coups / min</div>
+      <div class="bdg" id="cbdg">Commence à taper</div><div class="info" id="cinfo"></div></div>
+    <div class="hist" id="chist"></div>
+    <button class="tap" id="ctap">TAPE</button></div>`;
+  $('#craz').onclick = () => { CAD.taps = []; CAD.hist = []; vueCadence(); };
+  const b = $('#ctap');
+  b.addEventListener('pointerdown', e => { e.preventDefault(); cadTap(); });
+  if (CAD.hist.length) cadAfficher(CAD.hist[CAD.hist.length - 1], Math.min(CAD.taps.length - 1, CAD.FEN));
+}
+function cadTap() {
+  const now = Date.now();
+  CAD.taps.push(now);
+  if (CAD.taps.length > CAD.FEN + 1) CAD.taps = CAD.taps.slice(-(CAD.FEN + 1));
+  if (CAD.taps.length >= 2) {
+    const it = []; for (let i = 1; i < CAD.taps.length; i++) it.push(CAD.taps[i] - CAD.taps[i - 1]);
+    const spm = Math.round(60000 / (it.reduce((a, b) => a + b, 0) / it.length));
+    CAD.hist.push(spm); if (CAD.hist.length > 8) CAD.hist = CAD.hist.slice(-8);
+    cadAfficher(spm, it.length);
+  }
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+function cadAfficher(spm, n) {
+  const z = CAD_ZONES.find(x => spm < x.max) || CAD_ZONES[CAD_ZONES.length - 1];
+  const el = $('#cspm'); if (!el) return;
+  el.textContent = spm; el.style.color = z.color;
+  const b = $('#ctap'); b.style.background = z.color; b.style.boxShadow = `0 8px 40px ${z.color}50`; b.style.color = '#0f172a'; b.style.borderColor = z.color;
+  const g = $('#cbdg'); g.textContent = z.label; g.style.color = z.color; g.style.background = z.bg; g.style.borderColor = z.border;
+  $('#cinfo').textContent = `Moyenne sur ${n} coup${n > 1 ? 's' : ''}`;
+  $('#chist').innerHTML = CAD.hist.map((v, i) => `<div class="${i === CAD.hist.length - 1 ? 'on' : ''}">${v}</div>`).join('');
+}
+document.addEventListener('keydown', e => {
+  if (vue !== 'cadence' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); cadTap(); }
+});
 
 // ───────── bandeau d'installation ─────────
 function bandeauInstall() {
   const installe = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (installe || localStorage.getItem('aunl_signaler_install_vu')) return '';
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  return `<div class="installer" id="inst"><div><b>Installer l'app sur ton téléphone</b><br>${ios
+  return `<div class="installer" id="inst"><div><b>Installer l'app ${AUNL ? 'AUNL' : ''} sur ton téléphone</b><br>${ios
     ? 'Dans Safari : bouton Partager <b>⎙</b>, puis « Sur l\'écran d\'accueil ».'
     : 'Dans Chrome : menu <b>⋮</b>, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».'}</div>
     <button class="btn sec sm" id="instx" style="flex:none">OK</button></div>`;
@@ -435,9 +522,11 @@ $('#deco').onclick = () => { if (confirm('Se déconnecter ?')) deconnecter(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.jeton && vue === 'parc') vueParc(); });
 
 if (S.jeton) {
-  rpc('pilotage_moi').then(m => { S.nom = m.nom; S.role = m.role; localStorage.setItem(LS, JSON.stringify(S)); demarrer(); })
-    .catch(e => { if (S.jeton) { toast(e.message, true); demarrer(); } });
-} else ecranConnexion();
+  if (AUNL) demarrer();
+  rpc('pilotage_moi').then(m => { S.nom = m.nom; S.role = m.role; localStorage.setItem(LS, JSON.stringify(S)); if (AUNL) $('#qui').textContent = S.nom; else demarrer(); })
+    .catch(e => { if (S.jeton) { toast(e.message, true); if (!AUNL) demarrer(); } });
+} else if (AUNL) demarrer();
+else ecranConnexion();
 </script>
 </body>
 </html>
